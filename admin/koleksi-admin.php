@@ -1,6 +1,5 @@
 
 <?php
-
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -8,7 +7,6 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../layout/admin-ui.php';
 
-// AUTENTIKASI KHUSUS ADMINISTRATOR
 if (empty($_SESSION['admin_id'])) {
     header("Location: /van_gogh_museum/login.php");
     exit;
@@ -19,12 +17,6 @@ $error = '';
 
 $editId = isset($_GET['edit']) ? (int) $_GET['edit'] : 0;
 $editing = null;
-
-/*
-|--------------------------------------------------------------------------
-| FUNGSI UPLOAD GAMBAR KOLEKSI
-|--------------------------------------------------------------------------
-*/
 
 function saveCollectionImage(array $file, string $oldPath = ''): string
 {
@@ -37,13 +29,10 @@ function saveCollectionImage(array $file, string $oldPath = ''): string
     }
 
     $allowed = ['jpg', 'jpeg', 'png', 'webp'];
-
     $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
 
     if (!in_array($ext, $allowed, true)) {
-        throw new RuntimeException(
-            'Format gambar harus JPG, JPEG, PNG, atau WEBP.'
-        );
+        throw new RuntimeException('Format gambar harus JPG, JPEG, PNG, atau WEBP.');
     }
 
     if ($file['size'] > 5 * 1024 * 1024) {
@@ -53,9 +42,7 @@ function saveCollectionImage(array $file, string $oldPath = ''): string
     $dir = __DIR__ . '/../uploads/koleksi';
 
     if (!is_dir($dir) && !mkdir($dir, 0775, true)) {
-        throw new RuntimeException(
-            'Folder upload koleksi tidak dapat dibuat.'
-        );
+        throw new RuntimeException('Folder upload koleksi tidak dapat dibuat.');
     }
 
     $filename = 'koleksi_' . bin2hex(random_bytes(8)) . '.' . $ext;
@@ -67,26 +54,11 @@ function saveCollectionImage(array $file, string $oldPath = ''): string
     return 'uploads/koleksi/' . $filename;
 }
 
-/*
-|--------------------------------------------------------------------------
-| PROSES TAMBAH, EDIT, DAN HAPUS KOLEKSI
-|--------------------------------------------------------------------------
-*/
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
     $action = $_POST['action'] ?? '';
 
     try {
-
-        /*
-        |--------------------------------------------------------------------------
-        | HAPUS KOLEKSI
-        |--------------------------------------------------------------------------
-        */
-
         if ($action === 'delete') {
-
             $id = (int) ($_POST['id_koleksi'] ?? 0);
 
             if ($id <= 0) {
@@ -108,15 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             mysqli_stmt_close($stmt);
-
-        /*
-        |--------------------------------------------------------------------------
-        | TAMBAH DAN EDIT KOLEKSI
-        |--------------------------------------------------------------------------
-        */
-
         } elseif ($action === 'save') {
-
             $id = (int) ($_POST['id_koleksi'] ?? 0);
 
             $title = trim($_POST['judul_koleksi'] ?? '');
@@ -132,21 +96,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 );
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | AMBIL GAMBAR LAMA SAAT EDIT
-            |--------------------------------------------------------------------------
-            */
-
             $old = '';
 
             if ($id > 0) {
-
                 $stmt = mysqli_prepare(
                     $conn,
-                    "SELECT gambar_koleksi
-                     FROM koleksi
-                     WHERE id_koleksi = ?"
+                    "SELECT gambar_koleksi FROM koleksi WHERE id_koleksi = ?"
                 );
 
                 mysqli_stmt_bind_param($stmt, "i", $id);
@@ -158,19 +113,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 mysqli_stmt_close($stmt);
 
                 if (!$oldData) {
-                    throw new RuntimeException(
-                        'Data koleksi tidak ditemukan.'
-                    );
+                    throw new RuntimeException('Data koleksi tidak ditemukan.');
                 }
 
                 $old = (string) $oldData['gambar_koleksi'];
             }
-
-            /*
-            |--------------------------------------------------------------------------
-            | UPLOAD GAMBAR
-            |--------------------------------------------------------------------------
-            */
 
             $image = saveCollectionImage(
                 $_FILES['gambar_koleksi'] ?? [],
@@ -183,12 +130,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 );
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | PERSIAPAN DATA
-            |--------------------------------------------------------------------------
-            */
-
             $location = $location !== '' ? $location : null;
             $year = $year !== '' ? (int) $year : null;
             $description = $description !== '' ? $description : null;
@@ -200,14 +141,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $provenance = trim($_POST['provenance'] ?? '') ?: null;
             $credits = trim($_POST['credits'] ?? '') ?: null;
 
-            /*
-            |--------------------------------------------------------------------------
-            | UPDATE KOLEKSI
-            |--------------------------------------------------------------------------
-            */
-
             if ($id > 0) {
-
                 $sql = "
                     UPDATE koleksi
                     SET
@@ -252,22 +186,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 mysqli_stmt_close($stmt);
 
                 $message = 'Perubahan koleksi berhasil disimpan.';
-
-            /*
-            |--------------------------------------------------------------------------
-            | INSERT KOLEKSI BARU
-            |--------------------------------------------------------------------------
-            */
-
             } else {
-
-                // Menentukan ID berikutnya karena id_koleksi
-                // pada database belum menggunakan AUTO_INCREMENT.
-
                 $result = mysqli_query(
                     $conn,
-                    "SELECT COALESCE(MAX(id_koleksi), 0) + 1 AS next_id
-                     FROM koleksi"
+                    "SELECT COALESCE(MAX(id_koleksi), 0) + 1 AS next_id FROM koleksi"
                 );
 
                 $row = mysqli_fetch_assoc($result);
@@ -322,9 +244,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $editId = 0;
         }
-
     } catch (Throwable $e) {
-
         $error = $e instanceof mysqli_sql_exception
             ? 'Data gagal disimpan. Periksa kembali input dan koneksi database.'
             : $e->getMessage();
@@ -333,19 +253,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-/*
-|--------------------------------------------------------------------------
-| AMBIL DATA KOLEKSI UNTUK EDIT
-|--------------------------------------------------------------------------
-*/
-
 if ($editId > 0) {
-
     $stmt = mysqli_prepare(
         $conn,
-        "SELECT *
-         FROM koleksi
-         WHERE id_koleksi = ?"
+        "SELECT * FROM koleksi WHERE id_koleksi = ?"
     );
 
     mysqli_stmt_bind_param($stmt, "i", $editId);
@@ -362,12 +273,6 @@ if ($editId > 0) {
     }
 }
 
-/*
-|--------------------------------------------------------------------------
-| PENCARIAN DAN DAFTAR KOLEKSI
-|--------------------------------------------------------------------------
-*/
-
 $search = trim($_GET['q'] ?? '');
 
 $sql = "
@@ -382,7 +287,6 @@ $sql = "
 ";
 
 if ($search !== '') {
-
     $sql .= "
         WHERE judul_koleksi LIKE ?
         OR seniman LIKE ?
@@ -390,7 +294,6 @@ if ($search !== '') {
     ";
 
     $keyword = "%{$search}%";
-
     $stmt = mysqli_prepare($conn, $sql);
 
     mysqli_stmt_bind_param(
@@ -400,18 +303,14 @@ if ($search !== '') {
         $keyword,
         $keyword
     );
-
 } else {
-
     $sql .= " ORDER BY id_koleksi DESC";
-
     $stmt = mysqli_prepare($conn, $sql);
 }
 
 mysqli_stmt_execute($stmt);
 
 $result = mysqli_stmt_get_result($stmt);
-
 $collections = [];
 
 while ($row = mysqli_fetch_assoc($result)) {
@@ -419,12 +318,6 @@ while ($row = mysqli_fetch_assoc($result)) {
 }
 
 mysqli_stmt_close($stmt);
-
-/*
-|--------------------------------------------------------------------------
-| TAMPILAN ADMIN
-|--------------------------------------------------------------------------
-*/
 
 admin_start(
     'koleksi',
@@ -434,7 +327,6 @@ admin_start(
 
 admin_flash($message);
 admin_flash($error, 'error');
-
 ?>
 
 <section class="admin-panel">
@@ -453,7 +345,6 @@ admin_flash($error, 'error');
 
     <form method="POST" enctype="multipart/form-data" class="admin-form">
         <input type="hidden" name="action" value="save">
-
         <input
             type="hidden"
             name="id_koleksi"
@@ -461,7 +352,6 @@ admin_flash($error, 'error');
         >
 
         <div class="admin-form-grid">
-
             <label>
                 Judul koleksi
                 <input
@@ -487,18 +377,14 @@ admin_flash($error, 'error');
             <label>
                 Jenis koleksi
                 <select name="jenis_koleksi" required>
-
                     <?php foreach (['Painting', 'Drawing', 'Print', 'Letter'] as $type): ?>
-
                         <option
                             value="<?= admin_e($type) ?>"
                             <?= (($editing['jenis_koleksi'] ?? '') === $type) ? 'selected' : '' ?>
                         >
                             <?= admin_e($type) ?>
                         </option>
-
                     <?php endforeach; ?>
-
                 </select>
             </label>
 
@@ -560,14 +446,12 @@ admin_flash($error, 'error');
 
             <label class="admin-field-wide">
                 Gambar koleksi
-
                 <input
                     type="file"
                     name="gambar_koleksi"
                     accept=".jpg,.jpeg,.png,.webp"
                     <?= $editing ? '' : 'required' ?>
                 >
-
                 <small>
                     Format JPG, PNG, WEBP; maksimal 5 MB.
                     <?= $editing ? 'Kosongkan jika tidak ingin mengganti gambar.' : '' ?>
@@ -592,7 +476,6 @@ admin_flash($error, 'error');
                     value="<?= admin_e($editing['credits'] ?? '') ?>"
                 >
             </label>
-
         </div>
 
         <div class="admin-form-actions">
@@ -600,12 +483,10 @@ admin_flash($error, 'error');
                 <?= $editing ? 'Simpan Perubahan' : 'Tambah Koleksi' ?>
             </button>
         </div>
-
     </form>
 </section>
 
 <section class="admin-panel">
-
     <div class="admin-panel-title">
         <div>
             <h2>Daftar Koleksi</h2>
@@ -614,24 +495,19 @@ admin_flash($error, 'error');
     </div>
 
     <form method="GET" class="admin-search">
-
         <input
             type="search"
             name="q"
             placeholder="Cari judul, seniman, atau jenis koleksi..."
             value="<?= admin_e($search) ?>"
         >
-
         <button class="admin-button" type="submit">
             Cari
         </button>
-
     </form>
 
     <div class="admin-table-wrap">
-
         <table class="admin-table">
-
             <thead>
                 <tr>
                     <th>Gambar</th>
@@ -642,13 +518,9 @@ admin_flash($error, 'error');
                     <th>Aksi</th>
                 </tr>
             </thead>
-
             <tbody>
-
                 <?php foreach ($collections as $item): ?>
-
                     <tr>
-
                         <td>
                             <img
                                 class="admin-thumb"
@@ -656,27 +528,13 @@ admin_flash($error, 'error');
                                 alt=""
                             >
                         </td>
-
                         <td>
-                            <strong>
-                                <?= admin_e($item['judul_koleksi']) ?>
-                            </strong>
+                            <strong><?= admin_e($item['judul_koleksi']) ?></strong>
                         </td>
-
-                        <td>
-                            <?= admin_e($item['seniman']) ?>
-                        </td>
-
-                        <td>
-                            <?= admin_e($item['jenis_koleksi']) ?>
-                        </td>
-
-                        <td>
-                            <?= admin_e($item['tahun_pembuatan'] ?: '-') ?>
-                        </td>
-
+                        <td><?= admin_e($item['seniman']) ?></td>
+                        <td><?= admin_e($item['jenis_koleksi']) ?></td>
+                        <td><?= admin_e($item['tahun_pembuatan'] ?: '-') ?></td>
                         <td class="admin-actions">
-
                             <a
                                 class="admin-text-link"
                                 href="?edit=<?= (int) $item['id_koleksi'] ?>"
@@ -688,50 +546,30 @@ admin_flash($error, 'error');
                                 method="POST"
                                 onsubmit="return confirm('Hapus koleksi ini? Data favorit terkait juga dapat terhapus.');"
                             >
-
-                                <input
-                                    type="hidden"
-                                    name="action"
-                                    value="delete"
-                                >
-
+                                <input type="hidden" name="action" value="delete">
                                 <input
                                     type="hidden"
                                     name="id_koleksi"
                                     value="<?= (int) $item['id_koleksi'] ?>"
                                 >
-
-                                <button
-                                    class="admin-link-danger"
-                                    type="submit"
-                                >
+                                <button class="admin-link-danger" type="submit">
                                     Hapus
                                 </button>
-
                             </form>
-
                         </td>
-
                     </tr>
-
                 <?php endforeach; ?>
 
                 <?php if (!$collections): ?>
-
                     <tr>
                         <td colspan="6" class="admin-empty">
                             Belum ada data koleksi.
                         </td>
                     </tr>
-
                 <?php endif; ?>
-
             </tbody>
-
         </table>
-
     </div>
-
 </section>
 
 <?php

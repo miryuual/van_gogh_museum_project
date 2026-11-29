@@ -1,18 +1,10 @@
 
 <?php
-
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
 require_once __DIR__ . '/../../config/config.php';
-
-/*
-|--------------------------------------------------------------------------
-| FUNGSI BIND PARAMETER DINAMIS MYSQLI
-|--------------------------------------------------------------------------
-| Digunakan untuk pencarian dan filter dengan jumlah parameter berbeda.
-*/
 
 function bindCollectionParams($stmt, string $types, array &$params): void
 {
@@ -28,12 +20,6 @@ function bindCollectionParams($stmt, string $types, array &$params): void
 
     mysqli_stmt_bind_param($stmt, $types, ...$references);
 }
-
-/*
-|--------------------------------------------------------------------------
-| FUNGSI MENGAMBIL PILIHAN FILTER DARI DATABASE
-|--------------------------------------------------------------------------
-*/
 
 function getCollectionOptions(mysqli $conn, string $column): array
 {
@@ -67,12 +53,6 @@ function getCollectionOptions(mysqli $conn, string $column): array
     return $options;
 }
 
-/*
-|--------------------------------------------------------------------------
-| PENCARIAN DAN FILTER
-|--------------------------------------------------------------------------
-*/
-
 $keyword = trim($_GET['q'] ?? '');
 
 $artists = $_GET['artist'] ?? [];
@@ -85,7 +65,6 @@ $types = is_array($types) ? $types : [];
 $locations = is_array($locations) ? $locations : [];
 $years = is_array($years) ? $years : [];
 
-// Memastikan nilai filter berupa teks sederhana.
 $artists = array_filter($artists, 'is_string');
 $types = array_filter($types, 'is_string');
 $locations = array_filter($locations, 'is_string');
@@ -95,14 +74,7 @@ $where = [];
 $params = [];
 $paramTypes = '';
 
-/*
-|--------------------------------------------------------------------------
-| PENCARIAN JUDUL, SENIMAN, DAN DESKRIPSI
-|--------------------------------------------------------------------------
-*/
-
 if ($keyword !== '') {
-
     $where[] = "(
         judul_koleksi LIKE ?
         OR seniman LIKE ?
@@ -118,14 +90,7 @@ if ($keyword !== '') {
     $paramTypes .= 'sss';
 }
 
-/*
-|--------------------------------------------------------------------------
-| FILTER SENIMAN
-|--------------------------------------------------------------------------
-*/
-
 if (!empty($artists)) {
-
     $placeholders = implode(
         ',',
         array_fill(0, count($artists), '?')
@@ -139,14 +104,7 @@ if (!empty($artists)) {
     }
 }
 
-/*
-|--------------------------------------------------------------------------
-| FILTER JENIS KOLEKSI
-|--------------------------------------------------------------------------
-*/
-
 if (!empty($types)) {
-
     $placeholders = implode(
         ',',
         array_fill(0, count($types), '?')
@@ -160,14 +118,7 @@ if (!empty($types)) {
     }
 }
 
-/*
-|--------------------------------------------------------------------------
-| FILTER LOKASI
-|--------------------------------------------------------------------------
-*/
-
 if (!empty($locations)) {
-
     $placeholders = implode(
         ',',
         array_fill(0, count($locations), '?')
@@ -181,20 +132,10 @@ if (!empty($locations)) {
     }
 }
 
-/*
-|--------------------------------------------------------------------------
-| FILTER TAHUN
-|--------------------------------------------------------------------------
-| Mendukung tahun tunggal maupun rentang tahun.
-|--------------------------------------------------------------------------
-*/
-
 $yearConditions = [];
 
 foreach ($years as $year) {
-
     if (strpos($year, '-') !== false) {
-
         $yearParts = explode('-', $year, 2);
 
         if (
@@ -202,7 +143,6 @@ foreach ($years as $year) {
             ctype_digit($yearParts[0]) &&
             ctype_digit($yearParts[1])
         ) {
-
             $startYear = (int) $yearParts[0];
             $endYear = (int) $yearParts[1];
 
@@ -215,9 +155,7 @@ foreach ($years as $year) {
 
             $paramTypes .= 'ii';
         }
-
     } elseif (ctype_digit($year)) {
-
         $yearConditions[] = "tahun_pembuatan = ?";
 
         $params[] = (int) $year;
@@ -227,29 +165,13 @@ foreach ($years as $year) {
 }
 
 if (!empty($yearConditions)) {
-
     $where[] = "(" . implode(' OR ', $yearConditions) . ")";
 }
 
-/*
-|--------------------------------------------------------------------------
-| PILIHAN FILTER OTOMATIS DARI DATABASE
-|--------------------------------------------------------------------------
-*/
-
 $artistOptions = getCollectionOptions($conn, 'seniman');
-
 $typeOptions = getCollectionOptions($conn, 'jenis_koleksi');
-
 $locationOptions = getCollectionOptions($conn, 'lokasi_pembuatan');
-
 $yearOptions = getCollectionOptions($conn, 'tahun_pembuatan');
-
-/*
-|--------------------------------------------------------------------------
-| MENGAMBIL DATA KOLEKSI
-|--------------------------------------------------------------------------
-*/
 
 $sql = "SELECT * FROM koleksi";
 
@@ -277,32 +199,15 @@ while ($row = mysqli_fetch_assoc($result)) {
 
 mysqli_stmt_close($stmt);
 
-/*
-|--------------------------------------------------------------------------
-| FUNGSI ALAMAT GAMBAR
-|--------------------------------------------------------------------------
-| File berada dua tingkat di bawah folder utama proyek.
-*/
-
 function collectionImage(string $path): string
 {
     return '../../' . ltrim($path, '/');
 }
 
-/*
-|--------------------------------------------------------------------------
-| HEADER
-|--------------------------------------------------------------------------
-*/
-
 include __DIR__ . '/../../layout/header.php';
-
 ?>
 
 <style>
-
-/* FILTER */
-
 .collection-header {
     display: flex;
     align-items: center;
@@ -344,8 +249,6 @@ button:hover {
     width: 25px;
     height: 25px;
 }
-
-/* FILTER POPUP */
 
 .filter-grid {
     display: grid;
@@ -407,8 +310,6 @@ h4 {
     border-color: #000000;
 }
 
-/* SEARCH COLLECTION */
-
 .filter-and-search {
     display: flex;
 }
@@ -444,8 +345,6 @@ h4 {
     margin: 0;
     height: 39px;
 }
-
-/* COLLECTION GRID */
 
 .collection-grid {
     display: grid;
@@ -492,29 +391,16 @@ h4 {
     text-align: left;
     margin-left: 5px;
 }
-
 </style>
-
-<!-- MAIN BODY -->
-
-<!-- NAVIGASI -->
 
 <?php include __DIR__ . '/../../layout/navigasi.php'; ?>
 
-<!-- MAIN CONTENT -->
-
 <main>
-
     <div class="collection-header">
-
         <h1>Collection</h1>
 
         <div class="filter-and-search">
-
-            <!-- SEARCH -->
-
             <form action="" method="get" class="collection-search">
-
                 <input
                     type="text"
                     name="q"
@@ -525,10 +411,7 @@ h4 {
                 <button type="submit">
                     Search
                 </button>
-
             </form>
-
-            <!-- FILTER BUTTON -->
 
             <button
                 class="filter-button"
@@ -538,12 +421,8 @@ h4 {
                 Filter
             </button>
 
-            <!-- FILTER POPUP -->
-
             <dialog id="filterPopup">
-
                 <form action="" method="get" class="filter-pop-button">
-
                     <input
                         type="hidden"
                         name="q"
@@ -551,7 +430,6 @@ h4 {
                     >
 
                     <div class="filter-close">
-
                         <h3>Select a filter option:</h3>
 
                         <button
@@ -561,21 +439,14 @@ h4 {
                         >
                             X
                         </button>
-
                     </div>
 
                     <div class="filter-grid">
-
-                        <!-- ARTIST -->
-
                         <section class="filter-group">
-
                             <h4>Artist</h4>
 
                             <?php foreach ($artistOptions as $artist): ?>
-
                                 <label>
-
                                     <input
                                         type="checkbox"
                                         name="artist[]"
@@ -584,23 +455,15 @@ h4 {
                                     >
 
                                     <?= htmlspecialchars($artist, ENT_QUOTES, 'UTF-8') ?>
-
                                 </label>
-
                             <?php endforeach; ?>
-
                         </section>
 
-                        <!-- TYPE -->
-
                         <section class="filter-group">
-
                             <h4>Type</h4>
 
                             <?php foreach ($typeOptions as $type): ?>
-
                                 <label>
-
                                     <input
                                         type="checkbox"
                                         name="type[]"
@@ -609,23 +472,15 @@ h4 {
                                     >
 
                                     <?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8') ?>
-
                                 </label>
-
                             <?php endforeach; ?>
-
                         </section>
 
-                        <!-- LOCATION -->
-
                         <section class="filter-group">
-
                             <h4>Location</h4>
 
                             <?php foreach ($locationOptions as $location): ?>
-
                                 <label>
-
                                     <input
                                         type="checkbox"
                                         name="location[]"
@@ -634,23 +489,15 @@ h4 {
                                     >
 
                                     <?= htmlspecialchars($location, ENT_QUOTES, 'UTF-8') ?>
-
                                 </label>
-
                             <?php endforeach; ?>
-
                         </section>
 
-                        <!-- YEAR -->
-
                         <section class="filter-group">
-
                             <h4>Year</h4>
 
                             <?php foreach ($yearOptions as $year): ?>
-
                                 <label>
-
                                     <input
                                         type="checkbox"
                                         name="year[]"
@@ -659,17 +506,12 @@ h4 {
                                     >
 
                                     <?= (int) $year ?>
-
                                 </label>
-
                             <?php endforeach; ?>
-
                         </section>
-
                     </div>
 
                     <div style="margin-top: 20px;">
-
                         <button type="submit">
                             Apply Filter
                         </button>
@@ -680,29 +522,19 @@ h4 {
                         >
                             Reset Filter
                         </a>
-
                     </div>
-
                 </form>
-
             </dialog>
-
         </div>
-
     </div>
 
     <hr>
 
     <div class="collection-grid">
-
         <?php if (!empty($koleksi)): ?>
-
             <?php foreach ($koleksi as $item): ?>
-
                 <div class="collection-card">
-
                     <a href="detail_koleksi.php?id_koleksi=<?= (int) $item['id_koleksi']; ?>">
-
                         <img
                             src="<?= htmlspecialchars(collectionImage($item['gambar_koleksi']), ENT_QUOTES, 'UTF-8'); ?>"
                             alt="<?= htmlspecialchars($item['judul_koleksi'], ENT_QUOTES, 'UTF-8'); ?>"
@@ -715,27 +547,17 @@ h4 {
                         <p>
                             <?= htmlspecialchars($item['seniman'], ENT_QUOTES, 'UTF-8'); ?>
                         </p>
-
                     </a>
-
                 </div>
-
             <?php endforeach; ?>
-
         <?php else: ?>
-
             <p>
                 No collection found.
             </p>
-
         <?php endif; ?>
-
     </div>
-
 </main>
 
 </div>
-
-<!-- FOOTER -->
 
 <?php include __DIR__ . '/../../layout/footer.php'; ?>

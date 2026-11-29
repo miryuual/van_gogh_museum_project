@@ -1,6 +1,5 @@
 
 <?php
-
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -8,7 +7,6 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../layout/admin-ui.php';
 
-// AUTENTIKASI KHUSUS ADMINISTRATOR
 if (empty($_SESSION['admin_id'])) {
     header("Location: /van_gogh_museum/login.php");
     exit;
@@ -21,7 +19,7 @@ if (
     $_SERVER['REQUEST_METHOD'] === 'POST' &&
     ($_POST['action'] ?? '') === 'update_booking'
 ) {
-    $id = (int)($_POST['id_booking'] ?? 0);
+    $id = (int) ($_POST['id_booking'] ?? 0);
     $bookingStatus = $_POST['status_booking'] ?? '';
     $paymentStatus = $_POST['status_pembayaran'] ?? '';
 
@@ -36,10 +34,8 @@ if (
         $error = 'Pilihan status tidak valid.';
     } else {
         try {
-            // MEMULAI TRANSAKSI
             mysqli_begin_transaction($conn);
 
-            // MEMERIKSA DATA BOOKING DAN PEMBAYARAN
             $queryCheck = "
                 SELECT
                     b.id_booking,
@@ -71,7 +67,6 @@ if (
                 throw new RuntimeException('Booking tidak ditemukan.');
             }
 
-            // MEMPERBARUI STATUS BOOKING
             $queryBooking = "
                 UPDATE booking_tiket
                 SET status_booking = ?
@@ -101,10 +96,7 @@ if (
 
             mysqli_stmt_close($updateBooking);
 
-            // MEMERIKSA APAKAH DATA PEMBAYARAN SUDAH ADA
             if (!empty($row['id_pembayaran'])) {
-
-                // MEMPERBARUI DATA PEMBAYARAN
                 $queryPayment = "
                     UPDATE pembayaran
                     SET
@@ -140,10 +132,7 @@ if (
                 }
 
                 mysqli_stmt_close($updatePayment);
-
             } else {
-
-                // MENGAMBIL ID PEMBAYARAN BERIKUTNYA
                 $queryNextId = "
                     SELECT COALESCE(MAX(id_pembayaran), 0) + 1 AS next_id
                     FROM pembayaran
@@ -159,11 +148,10 @@ if (
                 }
 
                 $nextPaymentRow = mysqli_fetch_assoc($resultNextId);
-                $nextPaymentId = (int)$nextPaymentRow['next_id'];
+                $nextPaymentId = (int) $nextPaymentRow['next_id'];
 
                 mysqli_free_result($resultNextId);
 
-                // MENAMBAHKAN DATA PEMBAYARAN BARU
                 $queryInsert = "
                     INSERT INTO pembayaran (
                         id_pembayaran,
@@ -190,7 +178,7 @@ if (
                     );
                 }
 
-                $nominalPembayaran = (int)$row['total_rupiah'];
+                $nominalPembayaran = (int) $row['total_rupiah'];
 
                 mysqli_stmt_bind_param(
                     $insertPayment,
@@ -211,14 +199,10 @@ if (
                 mysqli_stmt_close($insertPayment);
             }
 
-            // MENYIMPAN SELURUH PERUBAHAN
             mysqli_commit($conn);
 
             $message = 'Status booking dan pembayaran berhasil diperbarui.';
-
         } catch (Throwable $e) {
-
-            // MEMBATALKAN TRANSAKSI JIKA TERJADI KESALAHAN
             mysqli_rollback($conn);
 
             $error = $e instanceof mysqli_sql_exception
@@ -230,11 +214,9 @@ if (
     }
 }
 
-// FILTER STATUS BOOKING
 $filter = $_GET['status'] ?? '';
 $allowedFilters = ['Pending', 'Confirmed', 'Cancelled'];
 
-// MENGAMBIL DATA BOOKING DAN PEMBAYARAN
 $sql = "
     SELECT
         b.*,
@@ -278,7 +260,6 @@ while ($row = mysqli_fetch_assoc($result)) {
 
 mysqli_stmt_close($st);
 
-// MEMULAI TAMPILAN ADMIN
 admin_start(
     'tiket',
     'Booking & Verifikasi Tiket',
@@ -301,7 +282,6 @@ admin_flash($error, 'error');
             Status booking
             <select name="status">
                 <option value="">Semua status</option>
-
                 <?php foreach ($allowedFilters as $s): ?>
                     <option
                         value="<?= admin_e($s) ?>"
@@ -340,7 +320,7 @@ admin_flash($error, 'error');
                     <tr>
                         <td>
                             <strong>
-                                #<?= (int)$b['id_booking'] ?> ·
+                                #<?= (int) $b['id_booking'] ?> ·
                                 <?= admin_e($b['nama_pengunjung']) ?>
                             </strong>
                             <small><?= admin_e($b['email']) ?></small>
@@ -355,11 +335,11 @@ admin_flash($error, 'error');
 
                         <td>
                             <?= admin_e($b['jenis_tiket']) ?>
-                            <small><?= (int)$b['jumlah_tiket'] ?> tiket</small>
+                            <small><?= (int) $b['jumlah_tiket'] ?> tiket</small>
                         </td>
 
                         <td>
-                            Rp<?= number_format((float)$b['total_rupiah'], 0, ',', '.') ?>
+                            Rp<?= number_format((float) $b['total_rupiah'], 0, ',', '.') ?>
                         </td>
 
                         <td>
@@ -392,7 +372,7 @@ admin_flash($error, 'error');
                                 <input
                                     type="hidden"
                                     name="id_booking"
-                                    value="<?= (int)$b['id_booking'] ?>"
+                                    value="<?= (int) $b['id_booking'] ?>"
                                 >
 
                                 <label>

@@ -178,8 +178,6 @@
                         <p>1071 DJ Amsterdam</p>
                         <p>Pintu masuk utama Van Gogh Museum. Foto: Tom Elst</p>
                         <p>Pintu masuk utama Van Gogh Museum terletak di Museumplein.</p>
-
-
                    
                         <div CLASS="more-info">
                             <details class="comtent-summary">
@@ -225,9 +223,6 @@
                                     <p>Van Gogh Museum berkomitmen untuk memastikan akses yang nyaman bagi seluruh pengunjung. Pengunjung yang tidak dapat menjelajahi museum secara mandiri diperbolehkan membawa satu orang pendamping secara gratis dan dapat menggunakan berbagai fasilitas, termasuk alat bantu mobilitas.</p>
                                     <p>Pengunjung dengan disabilitas tersembunyi, seperti sensitivitas sensorik, demensia, atau PTSD, akan mendapatkan dukungan sesuai dengan kebutuhan mereka dengan menggunakan Hidden Disabilities Sunflower Keychain.</p>
                             </details>
-
-
-
 
                             <details class="comtent-summary">
                                 <summary class="content-list">Petunjuk Arah</summary> 
@@ -275,8 +270,6 @@
                                     <ul>
                                         <li>Informasi lebih lanjut mengenai parkir di Amsterdam</li>
                                         <li>Rencanakan rute melalui Google Maps</li>
-
-
                                     </ul>
                             </details>
                             <div class="kategori">
@@ -291,10 +284,6 @@
                             </div>
                             <a href="/van_gogh_museum/index.php" class="back-button"> ← Back to Home</a>
 
-
-
-
-
                         </div>
                 </div>
 
@@ -303,7 +292,6 @@
         </main>
 
     </div>
-
 
 <!--FOOTERR-->
      <?php include '../../layout/footer.php';?>

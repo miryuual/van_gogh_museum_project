@@ -1,8 +1,6 @@
 <?php
     include '../../layout/header.php';?>
 
-
-
         <style>
             
             .main-head{
@@ -81,14 +79,10 @@
         </style>
 
 
-    
-    <!--MAIN BODY-->
+<!--MAIN BODY-->
 
         <!--NAViGASI-->
       <?php include '../../layout/navigasi.php';?>
-
-
-
     <!--main content-->
         <main>
             <h2 class="main-head">Ticket & Ticket Price</h2>
@@ -157,7 +151,6 @@
                                 <th>Tiket Pendamping</th>
                                 <th>Gratis</th>
                             </tr>
-
                         </table>
 
                         <p>Mahasiswa hanya dapat menggunakan tarif mahasiswa jika terdaftar pada institusi pendidikan di wilayah Uni Eropa (EU) atau Wilayah Ekonomi Eropa (EEA). Pengunjung yang tidak dapat berkeliling museum secara mandiri dapat membawa satu orang pendamping secara gratis. Tiket pendamping sudah termasuk audiotour.</p>
@@ -189,27 +182,18 @@
                             <li>Tiket hanya berlaku pada tanggal dan waktu yang telah dipilih.</li>
                             <li>Tiket yang telah dibeli tidak dapat dikembalikan.</li>
                             <li>Untuk kunjungan kelompok, pemesanan harus dilakukan melalui layanan group visit. Pemesanan kelompok melalui halaman tiket reguler tidak berlaku.</li>
-
                         </ul>
 
                     <h4>Tiket Satu Jam</h4>
                         <p>Van Gogh Museum juga menyediakan Final Hour Ticket, yaitu tiket untuk mengunjungi museum selama satu jam pada akhir hari. Tiket ini berlaku pada pukul 16.45–17.00 dan kunjungan berlangsung selama satu jam hingga museum tutup pukul 18.00.</p>
                          
                         <a href="/van_gogh_museum/page/ticket/booking-ticket.php" class="back-button" style="margin-top: 10px;"> Pesan Tiket →</a>
-
-                        
                 </div> 
          
              </div>
 
         </main>
-
-
-
-
-
     </div>
-
 
 <!--FOOTERR-->
      <?php include '../../layout/footer.php';?>
