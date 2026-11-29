@@ -171,7 +171,7 @@
             <div class="about-us-container">
                 <img src="/van_gogh_museum/assets/images/background/_museum_flat_crop_HR.jpg" alt="Van Gogh Museum enterance" class="header-image">
                 <div class="about-us-content">
-                    <h4>Alamat</h4>
+                    <h4>Address</h4>
 
                         <p>Kunjungi Van Gogh Museum di:</p>
                         <p>Museumplein 6</p>
@@ -181,22 +181,22 @@
                    
                         <div CLASS="more-info">
                             <details class="comtent-summary">
-                                <summary class="content-list">Jam Buka</summary>
-                                <p>Jam Buka</p>
-                                <p>Oktober</p>
+                                <summary class="content-list">Opening Hours</summary>
+                                <p>Opening Hours</p>
+                                <p>October</p>
                                     <ul>
-                                        <li>1–12 Oktober: pukul 09.00–18.00, Jumat hingga pukul 21.00.</li>
-                                        <li>3 Oktober: pukul 09.00–17.00.</li>
-                                        <li>14 Oktober: pukul 09.00–18.00.</li>
-                                        <li>15–18 Oktober: pukul 09.00–17.00, Jumat hingga pukul 21.00, Sabtu dan Minggu hingga pukul 18.00.</li>
-                                        <li>19–31 Oktober: pukul 09.00–18.00, Jumat hingga pukul 21.00.</li>
+                                        <li>1–12 October: 09.00–18.00, Friday until 21.00.</li>
+                                        <li>3 October: 09.00–17.00.</li>
+                                        <li>14 October: 09.00–18.00.</li>
+                                        <li>15–18 October: 09.00–17.00, Friday until 21.00, Saturday and Sunday until 18.00.</li>
+                                        <li>19–31 October: 09.00–18.00, Friday until 21.00.</li>
                                     </ul>
                                 <p>November</p>
                                     <ul>
-                                        <li>1 November: pukul 09.00–18.00.</li>
-                                        <li>2–30 November: pukul 09.00–17.00, Jumat hingga pukul 21.00, kecuali 27 November. Lihat program Vincent on Friday untuk informasi lebih lanjut.</li>
+                                        <li>1 November: 09.00–18.00.</li>
+                                        <li>2–30 November: 09.00–17.00, Friday until 21.00, except 27 November. See the Vincent on Friday program for more information.</li>
                                     </ul>
-                                <p>Desember</p>
+                                <p>December</p>
                                     <ul>
                                         <li>1–18 Desember: pukul 09.00–17.00, Jumat hingga pukul 21.00.</li>
                                         <li>19–23 Desember: pukul 09.00–18.00.</li>

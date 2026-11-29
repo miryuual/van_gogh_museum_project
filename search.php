@@ -2,19 +2,16 @@
 <?php
 require_once __DIR__ . '/config/config.php';
 
-
 if (!function_exists('app_url')) {
     function app_url($path = '')
     {
         $documentRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
         $projectRoot = realpath(__DIR__);
-
         $basePath = '';
 
         if ($documentRoot !== false && $projectRoot !== false) {
             $documentRoot = str_replace('\\', '/', $documentRoot);
             $projectRoot = str_replace('\\', '/', $projectRoot);
-
             $documentRoot = rtrim($documentRoot, '/');
 
             if (stripos($projectRoot, $documentRoot) === 0) {
@@ -31,23 +28,10 @@ if (!function_exists('app_url')) {
     }
 }
 
-
-// Memuat header setelah fungsi app_url tersedia.
 include __DIR__ . '/layout/header.php';
 
-
-// ==================================================
-// MENGAMBIL KATA KUNCI PENCARIAN
-// ==================================================
-
 $keyword = trim($_GET['search'] ?? '');
-
 $hasil = [];
-
-
-// ==================================================
-// DAFTAR HALAMAN STATIS WEBSITE
-// ==================================================
 
 $halaman = [
     [
@@ -94,15 +78,7 @@ $halaman = [
     ]
 ];
 
-
-// ==================================================
-// MENJALANKAN PENCARIAN
-// ==================================================
-
 if ($keyword !== '') {
-
-    // 1. PENCARIAN HALAMAN STATIS
-
     foreach ($halaman as $page) {
         if (
             stripos($page['judul'], $keyword) !== false ||
@@ -112,13 +88,7 @@ if ($keyword !== '') {
         }
     }
 
-    // Kata kunci untuk pencarian database
     $searchKeyword = '%' . $keyword . '%';
-
-
-    // ==================================================
-    // 2. PENCARIAN DATA KOLEKSI
-    // ==================================================
 
     $sqlKoleksi = "
         SELECT
@@ -147,7 +117,6 @@ if ($keyword !== '') {
     );
 
     mysqli_stmt_execute($stmtKoleksi);
-
     $resultKoleksi = mysqli_stmt_get_result($stmtKoleksi);
 
     while ($item = mysqli_fetch_assoc($resultKoleksi)) {
@@ -156,11 +125,6 @@ if ($keyword !== '') {
     }
 
     mysqli_stmt_close($stmtKoleksi);
-
-
-    // ==================================================
-    // 3. PENCARIAN DATA BERITA
-    // ==================================================
 
     $sqlBerita = "
         SELECT
@@ -187,7 +151,6 @@ if ($keyword !== '') {
     );
 
     mysqli_stmt_execute($stmtBerita);
-
     $resultBerita = mysqli_stmt_get_result($stmtBerita);
 
     while ($item = mysqli_fetch_assoc($resultBerita)) {
@@ -199,7 +162,6 @@ if ($keyword !== '') {
 }
 ?>
 
-
 <style>
     .search-main {
         flex: 1;
@@ -209,8 +171,6 @@ if ($keyword !== '') {
         padding: 40px;
         box-sizing: border-box;
     }
-
-    /* Heading */
 
     .search-heading {
         padding-bottom: 25px;
@@ -243,8 +203,6 @@ if ($keyword !== '') {
         line-height: 1.6;
     }
 
-    /* Search Summary */
-
     .search-summary {
         display: flex;
         justify-content: space-between;
@@ -276,8 +234,6 @@ if ($keyword !== '') {
         font-size: 12px;
         font-weight: 600;
     }
-
-    /* Search Result Cards */
 
     .search-results-list {
         display: flex;
@@ -355,8 +311,6 @@ if ($keyword !== '') {
         font-size: 17px;
     }
 
-    /* Empty Search State */
-
     .search-empty {
         text-align: center;
         padding: 65px 20px;
@@ -398,10 +352,7 @@ if ($keyword !== '') {
         font-size: 12px;
     }
 
-    /* Responsive */
-
     @media (max-width: 768px) {
-
         .search-main {
             padding: 25px 18px;
         }
@@ -421,36 +372,21 @@ if ($keyword !== '') {
     }
 </style>
 
-
-<!-- Navigasi -->
 <?php include __DIR__ . '/layout/navigasi.php'; ?>
 
-
-<!-- MAIN BODY -->
-
-<!-- Main Content -->
 <main class="search-main">
-
     <?php if ($keyword === ''): ?>
-
         <div class="search-empty">
             <div class="search-empty-icon">⌕</div>
             <h3>Start Your Search</h3>
             <p>Enter a keyword to discover more about Van Gogh Museum.</p>
         </div>
-
     <?php else: ?>
-
         <div class="search-summary">
             <div>
                 <span>Search results for</span>
-
                 <h3>
-                    "<?= htmlspecialchars(
-                        $keyword,
-                        ENT_QUOTES,
-                        'UTF-8'
-                    ); ?>"
+                    "<?= htmlspecialchars($keyword, ENT_QUOTES, 'UTF-8'); ?>"
                 </h3>
             </div>
 
@@ -460,90 +396,51 @@ if ($keyword !== '') {
         </div>
 
         <?php if (!empty($hasil)): ?>
-
             <div class="search-results-list">
-
                 <?php foreach ($hasil as $item): ?>
-
                     <article class="search-result">
-
                         <div class="result-top">
-
                             <span class="result-category">
-                                <?= htmlspecialchars(
-                                    $item['kategori'],
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ); ?>
+                                <?= htmlspecialchars($item['kategori'], ENT_QUOTES, 'UTF-8'); ?>
                             </span>
 
                             <span class="result-arrow">↗</span>
-
                         </div>
 
                         <h3>
-                            <?= htmlspecialchars(
-                                $item['judul'],
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ); ?>
+                            <?= htmlspecialchars($item['judul'], ENT_QUOTES, 'UTF-8'); ?>
                         </h3>
 
                         <p>
-                            <?= htmlspecialchars(
-                                $item['deskripsi'],
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ); ?>
+                            <?= htmlspecialchars($item['deskripsi'], ENT_QUOTES, 'UTF-8'); ?>
                         </p>
 
                         <a
                             class="result-link"
-                            href="<?= htmlspecialchars(
-                                $item['url'],
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ); ?>"
+                            href="<?= htmlspecialchars($item['url'], ENT_QUOTES, 'UTF-8'); ?>"
                         >
                             View Details
                             <span>→</span>
                         </a>
-
                     </article>
-
                 <?php endforeach; ?>
-
             </div>
-
         <?php else: ?>
-
             <div class="search-empty">
-
                 <div class="search-empty-icon">⌕</div>
-
                 <h3>No Results Found</h3>
 
                 <p>
                     We couldn't find anything matching
-                    "<?= htmlspecialchars(
-                        $keyword,
-                        ENT_QUOTES,
-                        'UTF-8'
-                    ); ?>".
+                    "<?= htmlspecialchars($keyword, ENT_QUOTES, 'UTF-8'); ?>".
                 </p>
 
                 <span>Try another keyword or check your spelling.</span>
-
             </div>
-
         <?php endif; ?>
-
     <?php endif; ?>
-
 </main>
 
 </div>
 
-
-<!-- FOOTER -->
 <?php include __DIR__ . '/layout/footer.php'; ?>

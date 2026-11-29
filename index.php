@@ -129,11 +129,19 @@ mysqli_free_result($resultKoleksi);
                     !empty($_SESSION['admin_id']) &&
                     ($_SESSION['role'] ?? '') === 'admin'
                 ): ?>
-                    <img
-                        src="/van_gogh_museum/assets/logo/Logo_-_Van_Gogh_Museum.png"
-                        alt="Foto administrator"
+                    <span
                         class="topbar-avatar"
+                        style="width:36px;height:36px;min-width:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#000;color:#fff;font-size:16px;font-weight:700;text-transform:uppercase;flex-shrink:0;"
                     >
+                        <?= htmlspecialchars(
+                            mb_strtoupper(
+                                mb_substr(trim($_SESSION['admin_name'] ?? 'Administrator'), 0, 1, 'UTF-8'),
+                                'UTF-8'
+                            ),
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ); ?>
+                    </span>
 
                     <?= htmlspecialchars(
                         $_SESSION['admin_name'] ?? 'Administrator',
@@ -145,19 +153,19 @@ mysqli_free_result($resultKoleksi);
                     !empty($_SESSION['user_id']) &&
                     ($_SESSION['role'] ?? '') === 'pengunjung'
                 ): ?>
-                    <?php
-                    $profilePicture = '/van_gogh_museum/assets/logo/Logo_-_Van_Gogh_Museum.png';
-
-                    if (!empty($_SESSION['profile_picture'])) {
-                        $profilePicture = $_SESSION['profile_picture'];
-                    }
-                    ?>
-
-                    <img
-                        src="<?= htmlspecialchars($profilePicture, ENT_QUOTES, 'UTF-8'); ?>"
-                        alt="Foto profil"
+                    <span
                         class="topbar-avatar"
+                        style="width:36px;height:36px;min-width:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#000;color:#fff;font-size:16px;font-weight:700;text-transform:uppercase;flex-shrink:0;"
                     >
+                        <?= htmlspecialchars(
+                            mb_strtoupper(
+                                mb_substr(trim($_SESSION['username'] ?? 'Pengguna'), 0, 1, 'UTF-8'),
+                                'UTF-8'
+                            ),
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ); ?>
+                    </span>
 
                     <?= htmlspecialchars(
                         $_SESSION['username'] ?? 'Pengguna',
