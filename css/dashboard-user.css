@@ -383,7 +383,7 @@ body {
 .section-heading-row > a:hover,
 .table-link:hover {
     color: #000;
-    background: #fff3ad;
+    background: #ffd000;
 }
 
 /* ========================================
@@ -864,7 +864,7 @@ body {
 
 .sidebar-primary-button:hover {
     border-left-color: #d5ad00;
-    background: #fff4b6;
+    background: #ffd000;
     color: #171717;
 }
 
@@ -875,7 +875,7 @@ body {
 }
 
 .sidebar-logout-button:hover {
-    background: #fff0ee;
+    background: #ffd000;
     color: #8d3029;
 }
 
@@ -947,7 +947,7 @@ body {
 }
 
 .dashboard-tabs a:hover {
-    background: #fff9d9;
+    background: #ffd000;
     color: #171717;
 }
 
@@ -955,7 +955,7 @@ body {
     position: static;
     border: 0;
     border-bottom: 3px solid #d5ad00;
-    background: #fff4b6;
+    background: #ffd000;
     color: #171717;
     font-size: 17px;
     font-weight: 600;

@@ -19,7 +19,7 @@
                 <a href="<?= '/van_gogh_museum/page/museum/addres-opening-hours.php' ?>">Address & Opening Hours</a>
                 
                 <?php if (isset($_SESSION["user_id"])): ?>
-                            <a href="<?= '/van_gogh_museum/page/ticket/booking-tickete.php' ?>">Booking Ticket</a>
+                            <a href="<?= '/van_gogh_museum/page/ticket/booking-ticket.php' ?>">Booking Ticket</a>
                         <?php endif; ?>
             </aside>
             <aside class="navigasi2">

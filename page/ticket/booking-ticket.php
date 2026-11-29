@@ -75,7 +75,7 @@ include __DIR__ . '/../../layout/header.php';
     }
 
     main {
-        background-image: url("Material/Vangogh-Museum Entrance-D.jpg");
+        background-image: url("/van_gogh_museum/assets/images/background/Vangogh-Museum Entrance-D.jpg");
         color: rgb(252, 252, 252);
         flex: 1;
         background-size: cover;
