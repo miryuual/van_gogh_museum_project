@@ -251,7 +251,6 @@ if (!mysqli_stmt_execute($st)) {
 }
 
 $result = mysqli_stmt_get_result($st);
-
 $bookings = [];
 
 while ($row = mysqli_fetch_assoc($result)) {
@@ -260,23 +259,13 @@ while ($row = mysqli_fetch_assoc($result)) {
 
 mysqli_stmt_close($st);
 
-admin_start(
-    'tiket',
-    'Booking & Verifikasi Tiket',
-    'Periksa bukti pembayaran dan perbarui status pemesanan pengunjung.'
-);
+admin_start('tiket', 'Booking & Verifikasi Tiket', '');
 
 admin_flash($message);
 admin_flash($error, 'error');
 ?>
 
 <section class="admin-panel">
-    <div class="admin-panel-title">
-        <div>
-            <h2>Daftar Pemesanan</h2>
-        </div>
-    </div>
-
     <form method="GET" class="admin-search">
         <label class="admin-inline-label">
             Status booking
@@ -311,7 +300,7 @@ admin_flash($error, 'error');
                     <th>Tiket</th>
                     <th>Total</th>
                     <th>Pembayaran</th>
-                    <th>Verifikasi & status</th>
+                    <th>Verifikasi & Status</th>
                 </tr>
             </thead>
 
@@ -378,10 +367,7 @@ admin_flash($error, 'error');
                                 <label>
                                     Status pembayaran
                                     <select name="status_pembayaran">
-                                        <?php foreach (
-                                            ['Belum Dibayar', 'Menunggu Verifikasi', 'Paid', 'Rejected']
-                                            as $s
-                                        ): ?>
+                                        <?php foreach (['Belum Dibayar', 'Menunggu Verifikasi', 'Paid', 'Rejected'] as $s): ?>
                                             <option
                                                 value="<?= admin_e($s) ?>"
                                                 <?= ($b['status_pembayaran'] ?? 'Belum Dibayar') === $s ? 'selected' : '' ?>
@@ -434,6 +420,4 @@ admin_flash($error, 'error');
     </p>
 </section>
 
-<?php
-admin_end();
-?>
+<?php admin_end(); ?>

@@ -1,25 +1,23 @@
+
 <?php
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Memeriksa apakah pengguna sudah login
-if (!isset($_SESSION['user_id'])) {
+if (empty($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
     exit;
 }
 
-// Koneksi database
 require_once __DIR__ . '/../config/config.php';
 
 $user_id = (int) $_SESSION['user_id'];
 
-// Membuat token keamanan untuk formulir pembatalan
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
-// Mengambil informasi pengguna dari database
+// Data pengguna
 $query_user = "
     SELECT user_id, kode_user, full_name, email, username,
            birthdate, gender, preferred_language,
@@ -41,23 +39,12 @@ if (!$user) {
     exit;
 }
 
-$username = $user['username'];
-$role = $_SESSION['role'] ?? 'pengunjung';
+$username = $user['username'] ?? 'Pengguna';
+$profileInitial = strtoupper(mb_substr(trim($username), 0, 1, 'UTF-8'));
 
-// =====================================
-// PROSES PEMBATALAN TIKET
-// =====================================
-
-if (
-    $_SERVER['REQUEST_METHOD'] === 'POST' &&
-    isset($_POST['cancel_booking'])
-) {
-    $id_booking = filter_input(
-        INPUT_POST,
-        'id_booking',
-        FILTER_VALIDATE_INT
-    );
-
+// Proses pembatalan tiket
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_booking'])) {
+    $id_booking = filter_input(INPUT_POST, 'id_booking', FILTER_VALIDATE_INT);
     $csrf_token = $_POST['csrf_token'] ?? '';
 
     if (
@@ -68,12 +55,9 @@ if (
     }
 
     try {
-        // Hanya tiket milik pengguna yang belum dibayar
-        // dan masih berstatus Pending yang dapat dibatalkan.
         $query_cancel = "
             UPDATE booking_tiket b
-            INNER JOIN pembayaran p
-                ON b.id_booking = p.id_booking
+            INNER JOIN pembayaran p ON b.id_booking = p.id_booking
             SET b.status_booking = 'Cancelled'
             WHERE b.id_booking = ?
               AND b.user_id = ?
@@ -90,23 +74,17 @@ if (
 
         if ($jumlah_dibatalkan > 0) {
             header("Location: dashboard-user.php?tab=tickets&cancelled=1");
-            exit;
         } else {
             header("Location: dashboard-user.php?tab=tickets&cancel_error=1");
-            exit;
         }
-
+        exit;
     } catch (mysqli_sql_exception $e) {
         error_log($e->getMessage());
         die("Pembatalan tiket gagal diproses.");
     }
 }
 
-// =====================================
-// MENGAMBIL DATA TIKET DARI DATABASE
-// =====================================
-
-// Tiket yang sudah dibatalkan tidak ditampilkan
+// Data tiket aktif
 $query_tickets = "
     SELECT
         b.id_booking,
@@ -120,8 +98,7 @@ $query_tickets = "
         b.status_booking,
         p.status_pembayaran
     FROM booking_tiket b
-    INNER JOIN pembayaran p
-        ON b.id_booking = p.id_booking
+    INNER JOIN pembayaran p ON b.id_booking = p.id_booking
     WHERE b.user_id = ?
       AND b.status_booking <> 'Cancelled'
     ORDER BY b.created_at DESC
@@ -133,7 +110,7 @@ $stmt_tickets->execute();
 $activeTickets = $stmt_tickets->get_result()->fetch_all(MYSQLI_ASSOC);
 $stmt_tickets->close();
 
-// Daftar nama tiket
+// Nama jenis tiket
 $nama_tiket = [
     'adult' => 'Adult',
     'under18' => 'Under 18',
@@ -146,10 +123,7 @@ $nama_tiket = [
     'companion' => 'Companion Ticket'
 ];
 
-// =====================================
-// FAVORIT PENGGUNA
-// =====================================
-
+// Data koleksi favorit
 $query_favorit = "
     SELECT
         k.id_koleksi,
@@ -159,8 +133,7 @@ $query_favorit = "
         k.gambar_koleksi,
         f.tanggal_favorit
     FROM favorit f
-    INNER JOIN koleksi k
-        ON f.id_koleksi = k.id_koleksi
+    INNER JOIN koleksi k ON f.id_koleksi = k.id_koleksi
     WHERE f.user_id = ?
     ORDER BY f.tanggal_favorit DESC
 ";
@@ -171,213 +144,66 @@ $stmt_favorit->execute();
 $savedCollections = $stmt_favorit->get_result()->fetch_all(MYSQLI_ASSOC);
 $stmt_favorit->close();
 
-// =====================================
-// MENENTUKAN TAB
-// =====================================
-
+// Tab dashboard
+$allowedTabs = ['saved', 'tickets', 'history', 'account'];
 $activeTab = $_GET['tab'] ?? 'saved';
-
-$allowedTabs = [
-    'saved',
-    'tickets',
-    'history',
-    'account'
-];
 
 if (!in_array($activeTab, $allowedTabs, true)) {
     $activeTab = 'saved';
 }
 
-// Pesan pembatalan
 $cancelled = isset($_GET['cancelled']);
 $cancelError = isset($_GET['cancel_error']);
 ?>
 
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
-    <?php include __DIR__ . '/../layout/header.php';?>
-    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Pengguna | Van Gogh Museum</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/General_CSS.css">
     <link rel="stylesheet" href="../css/dashboard-user.css">
-
-    <style>
-
-        /* BACKGROUND HALAMAN */
-        .user-dashboard-page {
-            background-image: url("/van_gogh_museum/assets/images/background/Vangogh-Museum Entrance-D.jpg");
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-        }
-
-        /* PESAN PEMBATALAN */
-        .dashboard-message {
-            padding: 12px 15px;
-            margin-bottom: 20px;
-            border-radius: 5px;
-            background: #eeeeee;
-            color: #222222;
-        }
-
-        .dashboard-message.success {
-            border-left: 5px solid #27864a;
-        }
-
-        .dashboard-message.error {
-            border-left: 5px solid #c0392b;
-        }
-
-        /* STATUS TIKET */
-        .status-pill {
-            display: inline-block;
-            padding: 5px 10px;
-            border-radius: 20px;
-            background: #eeeeee;
-            color: #333333;
-        }
-
-        .status-cancelled {
-            background: #ffa2aa;
-            color: #fc0015;
-        }
-
-        .status-confirmed {
-            background: #00ff22;
-            color: #ffffff;
-        }
-
-        .status-pending {
-            background: #ff0303;
-            color: #ffffff;
-        }
-
-        /* AKSI TIKET */
-        .ticket-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .ticket-cancel-button {
-            padding: 7px 11px;
-            border: none;
-            border-radius: 4px;
-            background: #c0392b;
-            color: white;
-            font-family: inherit;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .ticket-cancel-button:hover {
-            background: #922b21;
-        }
-
-        .ticket-view-link {
-            color: #222222;
-            font-weight: 600;
-        }
-
-        .account-information {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .account-information > div {
-            display: flex;
-            justify-content: space-between;
-            gap: 20px;
-            padding: 12px 0;
-            border-bottom: 1px solid #dddddd;
-        }
-
-        .account-information span {
-            color: #666666;
-        }
-
-        .account-information strong {
-            text-align: right;
-            overflow-wrap: anywhere;
-        }
-
-        @media (max-width: 600px) {
-            .account-information > div {
-                flex-direction: column;
-                gap: 5px;
-            }
-
-            .account-information strong {
-                text-align: left;
-            }
-        }
-    </style>
 </head>
-
 <body class="user-dashboard-page">
 
+    <?php include __DIR__ . '/../layout/header.php'; ?>
 
-    <!-- LAYOUT DASHBOARD -->
     <div class="user-dashboard-layout">
 
-        <!-- SIDEBAR PROFIL -->
+        <!-- Sidebar profil -->
         <aside class="user-profile-sidebar">
-
             <div class="profile-avatar" aria-hidden="true">
-                <span>
-                    <?= htmlspecialchars(
-                        strtoupper(substr($username, 0, 1)),
-                        ENT_QUOTES,
-                        'UTF-8'
-                    ) ?>
-                </span>
+                <span><?= htmlspecialchars($profileInitial, ENT_QUOTES, 'UTF-8'); ?></span>
             </div>
 
             <div class="profile-name">
-
-                <strong>
-                    <?= htmlspecialchars(
-                        $username,
-                        ENT_QUOTES,
-                        'UTF-8'
-                    ) ?>
-                </strong>
-
-                <span style="color:white;">Museum Member</span>
-
+                <strong><?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8'); ?></strong>
+                <span>Museum Member</span>
             </div>
 
-            <a class="sidebar-primary-button" href="../index.php">
-                Home
-            </a>
+            <a class="sidebar-primary-button" href="../index.php">Home</a>
 
             <a class="sidebar-logout-button" href="../auth/log-out.php">
                 <span aria-hidden="true">⇥</span>
                 Keluar
             </a>
-
         </aside>
 
-
-        <!-- KONTEN UTAMA -->
+        <!-- Konten utama -->
         <main class="user-dashboard-main">
-
             <div class="member-label">
                 <span class="member-dot"></span>
                 Museum Member
             </div>
 
             <div class="welcome-heading">
-                <h1>
-                    Welcome,
-                    <?= htmlspecialchars(
-                        $username,
-                        ENT_QUOTES,
-                        'UTF-8'
-                    ) ?>
-                </h1>
+                <h1>Welcome, <?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8'); ?></h1>
             </div>
 
             <p class="welcome-description">
@@ -386,87 +212,56 @@ $cancelError = isset($_GET['cancel_error']);
                 dan lihat aktivitas Anda di sini.
             </p>
 
-
-            <!-- MENU TAB -->
-            <nav
-                class="dashboard-tabs"
-                aria-label="Navigasi dashboard pengguna"
-            >
-
+            <!-- Navigasi tab -->
+            <nav class="dashboard-tabs" aria-label="Navigasi dashboard pengguna">
                 <a
-                    class="<?= $activeTab === 'saved' ? 'active' : '' ?>"
+                    class="<?= $activeTab === 'saved' ? 'active' : ''; ?>"
                     href="dashboard-user.php?tab=saved"
-                    <?= $activeTab === 'saved' ? 'aria-current="page"' : '' ?>
-                >
-                    Favorit
-                </a>
+                    <?= $activeTab === 'saved' ? 'aria-current="page"' : ''; ?>
+                >Favorit</a>
 
                 <a
-                    class="<?= $activeTab === 'tickets' ? 'active' : '' ?>"
+                    class="<?= $activeTab === 'tickets' ? 'active' : ''; ?>"
                     href="dashboard-user.php?tab=tickets"
-                    <?= $activeTab === 'tickets' ? 'aria-current="page"' : '' ?>
-                >
-                    Tiket Saya
-                </a>
+                    <?= $activeTab === 'tickets' ? 'aria-current="page"' : ''; ?>
+                >Tiket Saya</a>
 
                 <a
-                    class="<?= $activeTab === 'history' ? 'active' : '' ?>"
+                    class="<?= $activeTab === 'history' ? 'active' : ''; ?>"
                     href="dashboard-user.php?tab=history"
-                    <?= $activeTab === 'history' ? 'aria-current="page"' : '' ?>
-                >
-                    Riwayat Aktivitas
-                </a>
+                    <?= $activeTab === 'history' ? 'aria-current="page"' : ''; ?>
+                >Riwayat Aktivitas</a>
 
                 <a
-                    class="<?= $activeTab === 'account' ? 'active' : '' ?>"
+                    class="<?= $activeTab === 'account' ? 'active' : ''; ?>"
                     href="dashboard-user.php?tab=account"
-                    <?= $activeTab === 'account' ? 'aria-current="page"' : '' ?>
-                >
-                    Akun Saya
-                </a>
-
+                    <?= $activeTab === 'account' ? 'aria-current="page"' : ''; ?>
+                >Akun Saya</a>
             </nav>
 
-
-            <!-- PANEL KONTEN -->
+            <!-- Panel konten -->
             <section class="dashboard-panel">
 
                 <?php if ($cancelled): ?>
-
                     <div class="dashboard-message success">
                         Tiket berhasil dibatalkan.
                     </div>
-
                 <?php elseif ($cancelError): ?>
-
                     <div class="dashboard-message error">
-                        Tiket tidak dapat dibatalkan.
-                        Pastikan tiket masih berstatus Pending
-                        dan belum dibayar.
+                        Tiket tidak dapat dibatalkan. Pastikan tiket masih berstatus Pending dan belum dibayar.
                     </div>
-
                 <?php endif; ?>
 
-
-                <!-- ================================= -->
-                <!-- TAB Favorit             -->
-                <!-- ================================= -->
-
+                <!-- Tab favorit -->
                 <?php if ($activeTab === 'saved'): ?>
-
                     <h2>Favorit</h2>
-
                     <p class="panel-intro">
-                        Daftar karya seni yang Anda tandai
-                        untuk dilihat kembali.
+                        Daftar karya seni yang Anda tandai untuk dilihat kembali.
                     </p>
 
                     <?php if (!empty($savedCollections)): ?>
-
                         <div class="table-scroll">
-
                             <table class="dashboard-table">
-
                                 <thead>
                                     <tr>
                                         <th>Judul</th>
@@ -475,89 +270,40 @@ $cancelError = isset($_GET['cancel_error']);
                                         <th>Aksi</th>
                                     </tr>
                                 </thead>
-
                                 <tbody>
-
                                     <?php foreach ($savedCollections as $collection): ?>
-
                                         <tr>
+                                            <td><?= htmlspecialchars($collection['title'], ENT_QUOTES, 'UTF-8'); ?></td>
+                                            <td><?= htmlspecialchars((string) ($collection['year'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></td>
+                                            <td><?= htmlspecialchars($collection['type'], ENT_QUOTES, 'UTF-8'); ?></td>
                                             <td>
-                                                <?= htmlspecialchars(
-                                                    $collection['title'],
-                                                    ENT_QUOTES,
-                                                    'UTF-8'
-                                                ) ?>
-                                            </td>
-
-                                            <td>
-                                                <?= htmlspecialchars(
-                                                    (string) ($collection['year'] ?? '-'),
-                                                    ENT_QUOTES,
-                                                    'UTF-8'
-                                                ) ?>
-                                            </td>
-
-                                            <td>
-                                                <?= htmlspecialchars(
-                                                    $collection['type'],
-                                                    ENT_QUOTES,
-                                                    'UTF-8'
-                                                ) ?>
-                                            </td>
-
-                                            <td>
-                                                <a href="../page/koleksi/detail_koleksi.php?id=<?= (int) $collection['id_koleksi'] ?>">
+                                                <a href="../page/koleksi/detail_koleksi.php?id=<?= (int) $collection['id_koleksi']; ?>">
                                                     Buka koleksi
                                                 </a>
                                             </td>
                                         </tr>
-
                                     <?php endforeach; ?>
-
                                 </tbody>
-
                             </table>
-
                         </div>
-
                     <?php else: ?>
-
                         <div class="empty-state">
-
                             <span>☆</span>
-
-                            <strong>
-                                Belum ada Favorit
-                            </strong>
-
-                            <p>
-                                Koleksi yang Anda tandai akan
-                                ditampilkan di bagian ini.
-                            </p>
-
+                            <strong>Belum ada Favorit</strong>
+                            <p>Koleksi yang Anda tandai akan ditampilkan di bagian ini.</p>
                         </div>
-
                     <?php endif; ?>
 
-
-                <!-- ================================= -->
-                <!-- TAB TIKET SAYA                    -->
-                <!-- ================================= -->
-
+                <!-- Tab tiket -->
                 <?php elseif ($activeTab === 'tickets'): ?>
-
                     <h2>Tiket Saya</h2>
-
                     <p class="panel-intro">
                         Informasi tiket kunjungan dan status pembayaran Anda.
                     </p>
 
                     <?php if (!empty($activeTickets)): ?>
-
                         <div class="table-scroll">
-
                             <table class="dashboard-table">
-
                                 <thead>
                                     <tr>
                                         <th>Kode Tiket</th>
@@ -568,27 +314,14 @@ $cancelError = isset($_GET['cancel_error']);
                                         <th>Aksi</th>
                                     </tr>
                                 </thead>
-
                                 <tbody>
-
                                     <?php foreach ($activeTickets as $ticket): ?>
-
                                         <?php
                                         $kode_booking = 'VGM-' .
-                                            date(
-                                                'Ymd',
-                                                strtotime($ticket['created_at'])
-                                            ) . '-' .
-                                            str_pad(
-                                                (string) $ticket['id_booking'],
-                                                4,
-                                                '0',
-                                                STR_PAD_LEFT
-                                            );
+                                            date('Ymd', strtotime($ticket['created_at'])) . '-' .
+                                            str_pad((string) $ticket['id_booking'], 4, '0', STR_PAD_LEFT);
 
-                                        $label_tiket =
-                                            $nama_tiket[$ticket['jenis_tiket']]
-                                            ?? $ticket['jenis_tiket'];
+                                        $label_tiket = $nama_tiket[$ticket['jenis_tiket']] ?? $ticket['jenis_tiket'];
 
                                         $boleh_dibatalkan =
                                             $ticket['status_booking'] === 'Pending' &&
@@ -597,15 +330,12 @@ $cancelError = isset($_GET['cancel_error']);
                                         if ($ticket['status_pembayaran'] === 'Paid') {
                                             $status_tampil = 'Terkonfirmasi';
                                             $status_class = 'status-confirmed';
-
                                         } elseif ($ticket['status_pembayaran'] === 'Menunggu Verifikasi') {
                                             $status_tampil = 'Menunggu Verifikasi';
                                             $status_class = 'status-pending';
-
                                         } elseif ($ticket['status_pembayaran'] === 'Rejected') {
                                             $status_tampil = 'Pembayaran Ditolak';
                                             $status_class = 'status-pending';
-
                                         } else {
                                             $status_tampil = 'Belum Dibayar';
                                             $status_class = 'status-pending';
@@ -613,172 +343,70 @@ $cancelError = isset($_GET['cancel_error']);
                                         ?>
 
                                         <tr>
-
+                                            <td><?= htmlspecialchars($kode_booking, ENT_QUOTES, 'UTF-8'); ?></td>
                                             <td>
-                                                <?= htmlspecialchars(
-                                                    $kode_booking,
-                                                    ENT_QUOTES,
-                                                    'UTF-8'
-                                                ) ?>
-                                            </td>
-
-                                            <td>
-                                                <?= htmlspecialchars(
-                                                    $label_tiket,
-                                                    ENT_QUOTES,
-                                                    'UTF-8'
-                                                ) ?>
+                                                <?= htmlspecialchars($label_tiket, ENT_QUOTES, 'UTF-8'); ?>
                                                 (<?= (int) $ticket['jumlah_tiket']; ?>)
                                             </td>
-
+                                            <td><?= htmlspecialchars(date('d-m-Y', strtotime($ticket['tanggal_kunjungan'])), ENT_QUOTES, 'UTF-8'); ?></td>
+                                            <td><?= htmlspecialchars(substr($ticket['waktu_kunjungan'], 0, 5), ENT_QUOTES, 'UTF-8'); ?></td>
                                             <td>
-                                                <?= htmlspecialchars(
-                                                    date(
-                                                        'd-m-Y',
-                                                        strtotime($ticket['tanggal_kunjungan'])
-                                                    ),
-                                                    ENT_QUOTES,
-                                                    'UTF-8'
-                                                ) ?>
-                                            </td>
-
-                                            <td>
-                                                <?= htmlspecialchars(
-                                                    substr($ticket['waktu_kunjungan'], 0, 5),
-                                                    ENT_QUOTES,
-                                                    'UTF-8'
-                                                ) ?>
-                                            </td>
-
-                                            <td>
-                                                <span class="status-pill <?= $status_class ?>">
-                                                    <?= htmlspecialchars(
-                                                        $status_tampil,
-                                                        ENT_QUOTES,
-                                                        'UTF-8'
-                                                    ) ?>
+                                                <span class="status-pill <?= $status_class; ?>">
+                                                    <?= htmlspecialchars($status_tampil, ENT_QUOTES, 'UTF-8'); ?>
                                                 </span>
                                             </td>
-
                                             <td>
-
                                                 <div class="ticket-actions">
-
                                                     <?php if ($boleh_dibatalkan): ?>
-
-                                                        <!-- LANJUTKAN PEMBAYARAN -->
                                                         <a
-                                                            class="ticket-cancel-button"
-                                                            style="background: #00bc32;"
+                                                            class="ticket-cancel-button payment-button"
                                                             href="../page/ticket/payment.php?id=<?= (int) $ticket['id_booking']; ?>"
-                                                        >
-                                                            Lanjutkan Pembayaran
-                                                        </a>
+                                                        >Lanjutkan Pembayaran</a>
 
-                                                        <!-- BATALKAN TIKET -->
                                                         <form
                                                             method="POST"
                                                             action="dashboard-user.php?tab=tickets"
                                                             onsubmit="return confirm('Apakah Anda yakin ingin membatalkan tiket ini?');"
                                                         >
-
-                                                            <input
-                                                                type="hidden"
-                                                                name="id_booking"
-                                                                value="<?= (int) $ticket['id_booking']; ?>"
-                                                            >
-
-                                                            <input
-                                                                type="hidden"
-                                                                name="csrf_token"
-                                                                value="<?= htmlspecialchars(
-                                                                    $_SESSION['csrf_token'],
-                                                                    ENT_QUOTES,
-                                                                    'UTF-8'
-                                                                ) ?>"
-                                                            >
-
-                                                            <button
-                                                                type="submit"
-                                                                name="cancel_booking"
-                                                                class="ticket-cancel-button"
-                                                            >
+                                                            <input type="hidden" name="id_booking" value="<?= (int) $ticket['id_booking']; ?>">
+                                                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+                                                            <button type="submit" name="cancel_booking" class="ticket-cancel-button">
                                                                 Batalkan
                                                             </button>
-
                                                         </form>
-
                                                     <?php else: ?>
-
-                                                        <!-- DETAIL UNTUK STATUS LAIN -->
                                                         <a
                                                             class="ticket-view-link"
                                                             href="../page/ticket/payment.php?id=<?= (int) $ticket['id_booking']; ?>"
-                                                        >
-                                                            Detail
-                                                        </a>
-
+                                                        >Detail</a>
                                                     <?php endif; ?>
-
                                                 </div>
-
                                             </td>
-
                                         </tr>
-
                                     <?php endforeach; ?>
-
                                 </tbody>
-
                             </table>
-
                         </div>
-
                     <?php else: ?>
-
                         <div class="empty-state">
-
                             <span>▤</span>
-
-                            <strong>
-                                Belum ada tiket
-                            </strong>
-
-                            <p>
-                                Tiket kunjungan Anda akan
-                                ditampilkan di bagian ini.
-                            </p>
-
+                            <strong>Belum ada tiket</strong>
+                            <p>Tiket kunjungan Anda akan ditampilkan di bagian ini.</p>
                         </div>
-
                     <?php endif; ?>
 
-                    <a
-                        href="../page/ticket/booking-ticket.php"
-                        class="dashboard-action-button"
-                    >
+                    <a href="../page/ticket/booking-ticket.php" class="dashboard-action-button">
                         Pesan tiket
                     </a>
 
-
-                <!-- ================================= -->
-                <!-- TAB RIWAYAT AKTIVITAS             -->
-                <!-- ================================= -->
-
+                <!-- Tab riwayat aktivitas -->
                 <?php elseif ($activeTab === 'history'): ?>
-
                     <h2>Riwayat Aktivitas</h2>
-
-                    <p class="panel-intro">
-                        Lihat riwayat pemesanan tiket Anda.
-                    </p>
+                    <p class="panel-intro">Lihat riwayat pemesanan tiket Anda.</p>
 
                     <?php if (!empty($activeTickets)): ?>
-
                         <div class="table-scroll">
-
                             <table class="dashboard-table">
-
                                 <thead>
                                     <tr>
                                         <th>Kode Booking</th>
@@ -787,23 +415,12 @@ $cancelError = isset($_GET['cancel_error']);
                                         <th>Status</th>
                                     </tr>
                                 </thead>
-
                                 <tbody>
-
                                     <?php foreach ($activeTickets as $ticket): ?>
-
                                         <?php
                                         $kode_booking = 'VGM-' .
-                                            date(
-                                                'Ymd',
-                                                strtotime($ticket['created_at'])
-                                            ) . '-' .
-                                            str_pad(
-                                                (string) $ticket['id_booking'],
-                                                4,
-                                                '0',
-                                                STR_PAD_LEFT
-                                            );
+                                            date('Ymd', strtotime($ticket['created_at'])) . '-' .
+                                            str_pad((string) $ticket['id_booking'], 4, '0', STR_PAD_LEFT);
 
                                         if ($ticket['status_pembayaran'] === 'Paid') {
                                             $riwayat_status = 'Terkonfirmasi';
@@ -817,184 +434,71 @@ $cancelError = isset($_GET['cancel_error']);
                                         ?>
 
                                         <tr>
-
-                                            <td>
-                                                <?= htmlspecialchars(
-                                                    $kode_booking,
-                                                    ENT_QUOTES,
-                                                    'UTF-8'
-                                                ) ?>
-                                            </td>
-
-                                            <td>
-                                                <?= htmlspecialchars(
-                                                    date(
-                                                        'd-m-Y',
-                                                        strtotime($ticket['tanggal_kunjungan'])
-                                                    ),
-                                                    ENT_QUOTES,
-                                                    'UTF-8'
-                                                ) ?>
-                                            </td>
-
-                                            <td>
-                                                Rp<?= number_format(
-                                                    (float) $ticket['total_rupiah'],
-                                                    0,
-                                                    ',',
-                                                    '.'
-                                                ) ?>
-                                            </td>
-
-                                            <td>
-                                                <?= htmlspecialchars(
-                                                    $riwayat_status,
-                                                    ENT_QUOTES,
-                                                    'UTF-8'
-                                                ) ?>
-                                            </td>
-
+                                            <td><?= htmlspecialchars($kode_booking, ENT_QUOTES, 'UTF-8'); ?></td>
+                                            <td><?= htmlspecialchars(date('d-m-Y', strtotime($ticket['tanggal_kunjungan'])), ENT_QUOTES, 'UTF-8'); ?></td>
+                                            <td>Rp<?= number_format((float) $ticket['total_rupiah'], 0, ',', '.'); ?></td>
+                                            <td><?= htmlspecialchars($riwayat_status, ENT_QUOTES, 'UTF-8'); ?></td>
                                         </tr>
-
                                     <?php endforeach; ?>
-
                                 </tbody>
-
                             </table>
-
                         </div>
-
                     <?php else: ?>
-
                         <div class="empty-state">
-
                             <span>◷</span>
-
-                            <strong>
-                                Belum ada riwayat aktivitas
-                            </strong>
-
-                            <p>
-                                Riwayat pemesanan tiket akan
-                                ditampilkan di bagian ini.
-                            </p>
-
+                            <strong>Belum ada riwayat aktivitas</strong>
+                            <p>Riwayat pemesanan tiket akan ditampilkan di bagian ini.</p>
                         </div>
-
                     <?php endif; ?>
 
-
-                <!-- ================================= -->
-                <!-- TAB AKUN SAYA                     -->
-                <!-- ================================= -->
-
+                <!-- Tab akun -->
                 <?php elseif ($activeTab === 'account'): ?>
-
                     <h2>Akun Saya</h2>
-
                     <p class="panel-intro">
                         Informasi akun yang terdaftar di Van Gogh Museum.
                     </p>
 
                     <div class="account-information">
-
                         <div>
                             <span>Nama Lengkap</span>
-                            <strong>
-                                <?= htmlspecialchars(
-                                    $user['full_name'],
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ) ?>
-                            </strong>
+                            <strong><?= htmlspecialchars($user['full_name'], ENT_QUOTES, 'UTF-8'); ?></strong>
                         </div>
-
                         <div>
                             <span>Username</span>
-                            <strong>
-                                <?= htmlspecialchars(
-                                    $user['username'],
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ) ?>
-                            </strong>
+                            <strong><?= htmlspecialchars($user['username'], ENT_QUOTES, 'UTF-8'); ?></strong>
                         </div>
-
                         <div>
                             <span>Email</span>
-                            <strong>
-                                <?= htmlspecialchars(
-                                    $user['email'],
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ) ?>
-                            </strong>
+                            <strong><?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8'); ?></strong>
                         </div>
-
                         <div>
                             <span>Kode Pengguna</span>
-                            <strong>
-                                <?= htmlspecialchars(
-                                    (string) $user['kode_user'],
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ) ?>
-                            </strong>
+                            <strong><?= htmlspecialchars((string) $user['kode_user'], ENT_QUOTES, 'UTF-8'); ?></strong>
                         </div>
-
                         <div>
                             <span>Tanggal Lahir</span>
-                            <strong>
-                                <?= htmlspecialchars(
-                                    date('d-m-Y', strtotime($user['birthdate'])),
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ) ?>
-                            </strong>
+                            <strong><?= htmlspecialchars(date('d-m-Y', strtotime($user['birthdate'])), ENT_QUOTES, 'UTF-8'); ?></strong>
                         </div>
-
                         <div>
                             <span>Jenis Kelamin</span>
-                            <strong>
-                                <?= htmlspecialchars(
-                                    $user['gender'],
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ) ?>
-                            </strong>
+                            <strong><?= htmlspecialchars($user['gender'], ENT_QUOTES, 'UTF-8'); ?></strong>
                         </div>
-
                         <div>
                             <span>Bahasa Pilihan</span>
-                            <strong>
-                                <?= htmlspecialchars(
-                                    $user['preferred_language'],
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ) ?>
-                            </strong>
+                            <strong><?= htmlspecialchars($user['preferred_language'], ENT_QUOTES, 'UTF-8'); ?></strong>
                         </div>
-
                         <div>
                             <span>Tanggal Pendaftaran</span>
-                            <strong>
-                                <?= htmlspecialchars(
-                                    date('d-m-Y', strtotime($user['created_at'])),
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ) ?>
-                            </strong>
+                            <strong><?= htmlspecialchars(date('d-m-Y', strtotime($user['created_at'])), ENT_QUOTES, 'UTF-8'); ?></strong>
                         </div>
-
                     </div>
-
-
                 <?php endif; ?>
 
             </section>
-
         </main>
-
     </div>
 
-    <?php include __DIR__ . '/../layout/footer.php';?>
+    <?php include __DIR__ . '/../layout/footer.php'; ?>
+
+</body>
+</html>

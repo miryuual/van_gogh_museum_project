@@ -15,13 +15,9 @@ require_once __DIR__ . '/../layout/admin-ui.php';
 
 $message = '';
 $error = '';
-
 $selectedId = (int) ($_GET['detail'] ?? 0);
 
-if (
-    $_SERVER['REQUEST_METHOD'] === 'POST' &&
-    ($_POST['action'] ?? '') === 'update_user'
-) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'update_user') {
     $id = (int) ($_POST['user_id'] ?? 0);
     $name = trim($_POST['full_name'] ?? '');
     $email = trim($_POST['email'] ?? '');
@@ -42,21 +38,17 @@ if (
         try {
             $st = mysqli_prepare(
                 $conn,
-                "
-                    UPDATE users SET
-                        full_name = ?,
-                        email = ?,
-                        birthdate = ?,
-                        gender = ?,
-                        preferred_language = ?
-                    WHERE user_id = ?
-                "
+                "UPDATE users SET
+                    full_name = ?,
+                    email = ?,
+                    birthdate = ?,
+                    gender = ?,
+                    preferred_language = ?
+                WHERE user_id = ?"
             );
 
             if (!$st) {
-                throw new RuntimeException(
-                    'Gagal menyiapkan pembaruan pengguna: ' . mysqli_error($conn)
-                );
+                throw new RuntimeException('Gagal menyiapkan pembaruan pengguna: ' . mysqli_error($conn));
             }
 
             mysqli_stmt_bind_param(
@@ -85,26 +77,25 @@ if (
     }
 }
 
+/* DETAIL PENGGUNA */
 $detail = null;
 
 if ($selectedId > 0) {
     $st = mysqli_prepare(
         $conn,
-        "
-            SELECT
-                user_id,
-                kode_user,
-                full_name,
-                birthdate,
-                email,
-                gender,
-                preferred_language,
-                collection_interests,
-                username,
-                created_at
-            FROM users
-            WHERE user_id = ?
-        "
+        "SELECT
+            user_id,
+            kode_user,
+            full_name,
+            birthdate,
+            email,
+            gender,
+            preferred_language,
+            collection_interests,
+            username,
+            created_at
+        FROM users
+        WHERE user_id = ?"
     );
 
     if (!$st) {
@@ -121,9 +112,11 @@ if ($selectedId > 0) {
 
     if (!$detail) {
         $error = 'Pengguna tidak ditemukan.';
+        $selectedId = 0;
     }
 }
 
+/* PENCARIAN DAN DAFTAR PENGGUNA */
 $search = trim($_GET['q'] ?? '');
 
 $sql = "
@@ -144,27 +137,19 @@ if ($search !== '') {
         OR email LIKE ?
         OR kode_user LIKE ?
         OR username LIKE ?
+        ORDER BY created_at DESC, user_id DESC
     ";
 
     $keyword = "%{$search}%";
-
     $st = mysqli_prepare($conn, $sql);
 
     if (!$st) {
         die("Gagal menyiapkan pencarian pengguna: " . mysqli_error($conn));
     }
 
-    mysqli_stmt_bind_param(
-        $st,
-        "ssss",
-        $keyword,
-        $keyword,
-        $keyword,
-        $keyword
-    );
+    mysqli_stmt_bind_param($st, "ssss", $keyword, $keyword, $keyword, $keyword);
 } else {
     $sql .= " ORDER BY created_at DESC, user_id DESC";
-
     $st = mysqli_prepare($conn, $sql);
 
     if (!$st) {
@@ -173,9 +158,7 @@ if ($search !== '') {
 }
 
 mysqli_stmt_execute($st);
-
 $result = mysqli_stmt_get_result($st);
-
 $users = [];
 
 while ($row = mysqli_fetch_assoc($result)) {
@@ -184,12 +167,8 @@ while ($row = mysqli_fetch_assoc($result)) {
 
 mysqli_stmt_close($st);
 
-admin_start(
-    'pengguna',
-    'Data Pengguna',
-    'Lihat informasi akun dan perbarui data profil pengguna.'
-);
-
+/* HEADER ADMIN */
+admin_start('pengguna', 'Data Pengguna', '');
 admin_flash($message);
 admin_flash($error, 'error');
 ?>
@@ -198,42 +177,24 @@ admin_flash($error, 'error');
 <section class="admin-panel">
     <div class="admin-panel-title">
         <div>
-            <h2>
-                Detail Pengguna · <?= admin_e($detail['kode_user']) ?>
-            </h2>
-            <p>
-                Informasi akun yang terdaftar pada website museum.
-            </p>
+            <h2>Detail Pengguna · <?= admin_e($detail['kode_user']) ?></h2>
         </div>
-
-        <a class="admin-button admin-button-light" href="pengguna-admin.php">
-            Tutup detail
-        </a>
+        <a class="admin-button admin-button-light" href="pengguna-admin.php">Tutup Detail</a>
     </div>
 
     <form method="POST" class="admin-form">
         <input type="hidden" name="action" value="update_user">
-        <input
-            type="hidden"
-            name="user_id"
-            value="<?= (int) $detail['user_id'] ?>"
-        >
+        <input type="hidden" name="user_id" value="<?= (int) $detail['user_id'] ?>">
 
         <div class="admin-form-grid">
             <label>
                 Kode pengguna
-                <input
-                    value="<?= admin_e($detail['kode_user']) ?>"
-                    disabled
-                >
+                <input value="<?= admin_e($detail['kode_user']) ?>" disabled>
             </label>
 
             <label>
                 Username
-                <input
-                    value="<?= admin_e($detail['username']) ?>"
-                    disabled
-                >
+                <input value="<?= admin_e($detail['username']) ?>" disabled>
             </label>
 
             <label>
@@ -271,10 +232,7 @@ admin_flash($error, 'error');
                 Gender
                 <select name="gender" required>
                     <?php foreach (['female', 'male', 'other'] as $g): ?>
-                        <option
-                            value="<?= $g ?>"
-                            <?= $detail['gender'] === $g ? 'selected' : '' ?>
-                        >
+                        <option value="<?= $g ?>" <?= $detail['gender'] === $g ? 'selected' : '' ?>>
                             <?= ucfirst($g) ?>
                         </option>
                     <?php endforeach; ?>
@@ -285,10 +243,7 @@ admin_flash($error, 'error');
                 Bahasa pilihan
                 <select name="preferred_language" required>
                     <?php foreach (['indonesian' => 'Indonesian', 'english' => 'English'] as $v => $label): ?>
-                        <option
-                            value="<?= $v ?>"
-                            <?= $detail['preferred_language'] === $v ? 'selected' : '' ?>
-                        >
+                        <option value="<?= $v ?>" <?= $detail['preferred_language'] === $v ? 'selected' : '' ?>>
                             <?= $label ?>
                         </option>
                     <?php endforeach; ?>
@@ -306,29 +261,18 @@ admin_flash($error, 'error');
             <label class="admin-field-wide">
                 Minat koleksi
                 <textarea rows="2" disabled><?= admin_e($detail['collection_interests']) ?></textarea>
-                <small>
-                    Data minat disimpan dalam format JSON pada database.
-                </small>
+                <small>Data minat disimpan dalam format JSON pada database.</small>
             </label>
         </div>
 
         <div class="admin-form-actions">
-            <button class="admin-button" type="submit">
-                Simpan Perubahan Profil
-            </button>
+            <button class="admin-button" type="submit">Simpan Perubahan Profil</button>
         </div>
     </form>
 </section>
 <?php endif; ?>
 
 <section class="admin-panel">
-    <div class="admin-panel-title">
-        <div>
-            <h2>Daftar Pengguna</h2>
-            <p><?= count($users) ?> akun ditemukan.</p>
-        </div>
-    </div>
-
     <form method="GET" class="admin-search">
         <input
             type="search"
@@ -336,10 +280,7 @@ admin_flash($error, 'error');
             placeholder="Cari nama, email, username, atau kode..."
             value="<?= admin_e($search) ?>"
         >
-
-        <button class="admin-button" type="submit">
-            Cari
-        </button>
+        <button class="admin-button" type="submit">Cari</button>
     </form>
 
     <div class="admin-table-wrap">
@@ -355,34 +296,19 @@ admin_flash($error, 'error');
                     <th>Aksi</th>
                 </tr>
             </thead>
-
             <tbody>
                 <?php foreach ($users as $u): ?>
                     <tr>
-                        <td>
-                            <?= admin_e($u['kode_user']) ?>
-                        </td>
-                        <td>
-                            <strong>
-                                <?= admin_e($u['full_name']) ?>
-                            </strong>
-                        </td>
-                        <td>
-                            <?= admin_e($u['email']) ?>
-                        </td>
-                        <td>
-                            <?= admin_e($u['username']) ?>
-                        </td>
-                        <td>
-                            <?= admin_e($u['preferred_language']) ?>
-                        </td>
-                        <td>
-                            <?= date('d-m-Y', strtotime($u['created_at'])) ?>
-                        </td>
+                        <td><?= admin_e($u['kode_user']) ?></td>
+                        <td><strong><?= admin_e($u['full_name']) ?></strong></td>
+                        <td><?= admin_e($u['email']) ?></td>
+                        <td><?= admin_e($u['username']) ?></td>
+                        <td><?= admin_e($u['preferred_language']) ?></td>
+                        <td><?= date('d-m-Y', strtotime($u['created_at'])) ?></td>
                         <td>
                             <a
                                 class="admin-text-link"
-                                href="?detail=<?= (int) $u['user_id'] ?>"
+                                href="pengguna-admin.php?detail=<?= (int) $u['user_id'] ?>"
                             >
                                 Lihat / Edit
                             </a>
@@ -392,9 +318,7 @@ admin_flash($error, 'error');
 
                 <?php if (!$users): ?>
                     <tr>
-                        <td colspan="7" class="admin-empty">
-                            Tidak ada pengguna yang cocok.
-                        </td>
+                        <td colspan="7" class="admin-empty">Tidak ada pengguna yang cocok.</td>
                     </tr>
                 <?php endif; ?>
             </tbody>
@@ -402,6 +326,4 @@ admin_flash($error, 'error');
     </div>
 </section>
 
-<?php
-admin_end();
-?>
+<?php admin_end(); ?>

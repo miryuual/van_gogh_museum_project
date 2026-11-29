@@ -17,6 +17,7 @@ $error = '';
 
 $editId = isset($_GET['edit']) ? (int) $_GET['edit'] : 0;
 $editing = null;
+$showForm = isset($_GET['add']) || $editId > 0;
 
 function saveCollectionImage(array $file, string $oldPath = ''): string
 {
@@ -243,6 +244,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $editId = 0;
+            $showForm = false;
         }
     } catch (Throwable $e) {
         $error = $e instanceof mysqli_sql_exception
@@ -270,6 +272,7 @@ if ($editId > 0) {
     if (!$editing) {
         $error = 'Data koleksi yang dipilih tidak ditemukan.';
         $editId = 0;
+        $showForm = false;
     }
 }
 
@@ -321,26 +324,23 @@ mysqli_stmt_close($stmt);
 
 admin_start(
     'koleksi',
-    'Kelola Koleksi',
-    'Tambahkan dan perbarui informasi karya dalam katalog museum.'
+    $showForm ? ($editing ? 'Edit Koleksi' : 'Tambah Koleksi') : 'Kelola Koleksi',
+    $showForm
+        ? ' '
+        : 'Lihat, cari, dan kelola informasi karya dalam katalog museum.'
 );
 
 admin_flash($message);
 admin_flash($error, 'error');
 ?>
 
+<?php if ($showForm): ?>
+
 <section class="admin-panel">
     <div class="admin-panel-title">
-        <div>
-            <h2><?= $editing ? 'Ubah Informasi Koleksi' : 'Tambah Koleksi Baru' ?></h2>
-            <p>Lengkapi informasi karya sesuai data katalog.</p>
-        </div>
-
-        <?php if ($editing): ?>
-            <a class="admin-button admin-button-light" href="koleksi-admin.php">
-                Batal mengubah
-            </a>
-        <?php endif; ?>
+        <a class="admin-button admin-button-light" href="koleksi-admin.php">
+            Kembali ke Daftar Koleksi
+        </a>
     </div>
 
     <form method="POST" enctype="multipart/form-data" class="admin-form">
@@ -486,13 +486,9 @@ admin_flash($error, 'error');
     </form>
 </section>
 
+<?php else: ?>
+
 <section class="admin-panel">
-    <div class="admin-panel-title">
-        <div>
-            <h2>Daftar Koleksi</h2>
-            <p><?= count($collections) ?> data ditampilkan.</p>
-        </div>
-    </div>
 
     <form method="GET" class="admin-search">
         <input
@@ -501,9 +497,14 @@ admin_flash($error, 'error');
             placeholder="Cari judul, seniman, atau jenis koleksi..."
             value="<?= admin_e($search) ?>"
         >
+
         <button class="admin-button" type="submit">
             Cari
         </button>
+
+        <a class="admin-button" href="koleksi-admin.php?add=1">
+            + Tambah Koleksi
+        </a>
     </form>
 
     <div class="admin-table-wrap">
@@ -518,6 +519,7 @@ admin_flash($error, 'error');
                     <th>Aksi</th>
                 </tr>
             </thead>
+
             <tbody>
                 <?php foreach ($collections as $item): ?>
                     <tr>
@@ -528,12 +530,15 @@ admin_flash($error, 'error');
                                 alt=""
                             >
                         </td>
+
                         <td>
                             <strong><?= admin_e($item['judul_koleksi']) ?></strong>
                         </td>
+
                         <td><?= admin_e($item['seniman']) ?></td>
                         <td><?= admin_e($item['jenis_koleksi']) ?></td>
                         <td><?= admin_e($item['tahun_pembuatan'] ?: '-') ?></td>
+
                         <td class="admin-actions">
                             <a
                                 class="admin-text-link"
@@ -547,11 +552,13 @@ admin_flash($error, 'error');
                                 onsubmit="return confirm('Hapus koleksi ini? Data favorit terkait juga dapat terhapus.');"
                             >
                                 <input type="hidden" name="action" value="delete">
+
                                 <input
                                     type="hidden"
                                     name="id_koleksi"
                                     value="<?= (int) $item['id_koleksi'] ?>"
                                 >
+
                                 <button class="admin-link-danger" type="submit">
                                     Hapus
                                 </button>
@@ -570,7 +577,10 @@ admin_flash($error, 'error');
             </tbody>
         </table>
     </div>
+
 </section>
+
+<?php endif; ?>
 
 <?php
 admin_end();

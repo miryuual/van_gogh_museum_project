@@ -1,14 +1,14 @@
 
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 require_once __DIR__ . '/../config/config.php';
 
 $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    // Mengambil data dari form
     $fullname = trim($_POST['fullname'] ?? '');
     $email = trim($_POST['email'] ?? '');
     $birthdate = $_POST['birthdate'] ?? '';
@@ -21,44 +21,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Validasi data wajib
     if ($fullname === '') {
-        $errors[] = "Full Name wajib diisi.";
+        $errors[] = 'Full Name wajib diisi.';
     }
 
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errors[] = "Format email tidak valid.";
+        $errors[] = 'Format email tidak valid.';
     }
 
     if ($username === '') {
-        $errors[] = "Username wajib diisi.";
+        $errors[] = 'Username wajib diisi.';
     }
 
-    if (empty($birthdate)) {
-        $errors[] = "Date of Birth wajib diisi.";
+    if ($birthdate === '') {
+        $errors[] = 'Date of Birth wajib diisi.';
     }
 
     // Validasi password
     if ($password !== $confirmPassword) {
-        $errors[] = "Password dan Confirm Password tidak sama.";
+        $errors[] = 'Password dan Confirm Password tidak sama.';
     }
 
     if (strlen($password) < 8) {
-        $errors[] = "Password minimal 8 karakter.";
+        $errors[] = 'Password minimal 8 karakter.';
     }
 
     // Validasi persetujuan
     if (!isset($_POST['terms'])) {
-        $errors[] = "Silakan setujui Terms and Conditions.";
+        $errors[] = 'Silakan setujui Terms and Conditions.';
     }
 
     if (!isset($_POST['privacy'])) {
-        $errors[] = "Silakan setujui Privacy Policy.";
+        $errors[] = 'Silakan setujui Privacy Policy.';
     }
 
     // Validasi Collection Interests
-    if (!is_array($interests)) {
-        $interests = [];
-    }
-
     $allowedInterests = [
         'painting',
         'drawing',
@@ -67,24 +63,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'others'
     ];
 
+    if (!is_array($interests)) {
+        $interests = [];
+    }
+
     $interests = array_values(
         array_intersect($interests, $allowedInterests)
     );
 
     // Validasi gender dan bahasa
     if (!in_array($gender, ['male', 'female'], true)) {
-        $errors[] = "Pilihan gender tidak valid.";
+        $errors[] = 'Pilihan gender tidak valid.';
     }
 
     if (!in_array($language, ['english', 'dutch', 'indonesian'], true)) {
-        $errors[] = "Pilihan bahasa tidak valid.";
+        $errors[] = 'Pilihan bahasa tidak valid.';
     }
 
     // Memeriksa email dan username
     if (empty($errors)) {
-
         try {
-
             $queryCheck = "
                 SELECT user_id
                 FROM users
@@ -94,39 +92,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $check = mysqli_prepare($conn, $queryCheck);
 
-            mysqli_stmt_bind_param(
-                $check,
-                "ss",
-                $email,
-                $username
-            );
+            if (!$check) {
+                throw new RuntimeException(mysqli_error($conn));
+            }
 
+            mysqli_stmt_bind_param($check, "ss", $email, $username);
             mysqli_stmt_execute($check);
-
             mysqli_stmt_store_result($check);
 
             if (mysqli_stmt_num_rows($check) > 0) {
-                $errors[] = "Email atau username sudah digunakan.";
+                $errors[] = 'Email atau username sudah digunakan.';
             }
 
             mysqli_stmt_close($check);
-
-        } catch (mysqli_sql_exception $e) {
-
-            error_log("Register check error: " . $e->getMessage());
-
-            $errors[] = "Pemeriksaan akun gagal. Silakan coba kembali.";
-
+        } catch (Throwable $e) {
+            error_log('Register check error: ' . $e->getMessage());
+            $errors[] = 'Pemeriksaan akun gagal. Silakan coba kembali.';
         }
     }
 
     // Menyimpan data pengguna
     if (empty($errors)) {
-
-        $hashedPassword = password_hash(
-            $password,
-            PASSWORD_DEFAULT
-        );
+        $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
         $collectionInterests = json_encode(
             $interests,
@@ -134,7 +121,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         );
 
         try {
-
             $query = "
                 INSERT INTO users (
                     full_name,
@@ -150,6 +136,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $stmt = mysqli_prepare($conn, $query);
 
+            if (!$stmt) {
+                throw new RuntimeException(mysqli_error($conn));
+            }
+
             mysqli_stmt_bind_param(
                 $stmt,
                 "ssssssss",
@@ -163,26 +153,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $hashedPassword
             );
 
-            mysqli_stmt_execute($stmt);
+            if (!mysqli_stmt_execute($stmt)) {
+                throw new RuntimeException(mysqli_stmt_error($stmt));
+            }
 
             mysqli_stmt_close($stmt);
 
-            // Kembali ke halaman login
-            header("Location: login.php?registered=1");
+            header('Location: login.php?registered=1');
             exit;
-
-        } catch (mysqli_sql_exception $e) {
-
-            error_log("Register insert error: " . $e->getMessage());
-
-            $errors[] = "Registrasi gagal. Silakan coba kembali.";
-
+        } catch (Throwable $e) {
+            error_log('Register insert error: ' . $e->getMessage());
+            $errors[] = 'Registrasi gagal. Silakan coba kembali.';
         }
     }
 }
 
 // Mempertahankan pilihan Collection Interests
-// jika validasi mengalami kesalahan
 $selectedInterests = $_POST['interest'] ?? [];
 
 if (!is_array($selectedInterests)) {
@@ -195,24 +181,53 @@ if (!is_array($selectedInterests)) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register-Van Gogh Museum</title>
 
-    <!-- LINK FONT -->
+    <title>Register - Van Gogh Museum</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap"
+        rel="stylesheet"
+    >
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
+            margin: 0;
+            padding: 40px 20px;
             background-image: url("/van_gogh_museum/assets/images/background/Vangogh-Museum Entrance-D.jpg");
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
-
             font-family: "Outfit", sans-serif;
             font-optical-sizing: auto;
             font-style: normal;
             font-weight: 600;
+        }
+
+        .main-form {
+            width: 700px;
+            max-width: 100%;
+            margin: 20px auto;
+            padding-bottom: 40px;
+            color: white;
+            font-weight: 300;
+        }
+
+        h2 {
+            margin: 0 0 10px;
+            text-align: center;
+            font-size: 40px;
+        }
+
+        fieldset {
+            padding: 25px;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
         }
 
         form input[type="text"],
@@ -220,30 +235,32 @@ if (!is_array($selectedInterests)) {
         form input[type="password"],
         form input[type="date"],
         form select {
-            width: 700px;
+            width: 100%;
             height: 35px;
             padding: 5px 10px;
-            box-sizing: border-box;
+            font-family: inherit;
         }
 
-        .main-form {
-            width: 700px;
-            margin-left: 400px;
-            margin-top: 60px;
-            padding-bottom: 40px;
-            color: white;
-            font-weight: 300;
+        form input:focus,
+        form select:focus {
+            outline: 2px solid #F9D71C;
+            border-color: #F9D71C;
         }
 
-        h2 {
-            text-align: center;
-            font-size: 40px;
-            margin-bottom: 10px;
+        form input[type="checkbox"],
+        form input[type="radio"] {
+            width: 17px;
+            height: 17px;
+            margin: 0 6px 0 5px;
+            accent-color: #F9D71C;
+            cursor: pointer;
+            vertical-align: middle;
         }
 
-        fieldset {
-            background-color: rgba(0, 0, 0, 0.7);
-            color: white;
+        form input[type="checkbox"] + label,
+        form input[type="radio"] + label {
+            cursor: pointer;
+            vertical-align: middle;
         }
 
         .btn {
@@ -257,7 +274,7 @@ if (!is_array($selectedInterests)) {
             border: none;
             border-radius: 3px;
             background-color: #F9D71C;
-            color: rgb(5, 0, 0);
+            color: #050000;
             font-family: inherit;
             font-size: 15px;
             font-weight: 700;
@@ -273,40 +290,6 @@ if (!is_array($selectedInterests)) {
             background-color: #e5c20f;
         }
 
-        .register-link,
-        .back-link {
-            display: block;
-            margin-top: 18px;
-            color: #F9D71C;
-            text-align: center;
-            font-size: 14px;
-            text-decoration: none;
-        }
-
-        .register-link:hover,
-        .back-link:hover {
-            text-decoration: underline;
-        }
-
-        /* Ukuran dan warna checkbox serta radio button */
-        form input[type="checkbox"],
-        form input[type="radio"] {
-            width: 17px;
-            height: 17px;
-            margin: 0 6px 0 5px;
-            accent-color: #F9D71C;
-            cursor: pointer;
-            vertical-align: middle;
-        }
-
-        /* Label checkbox dan radio button */
-        form input[type="checkbox"] + label,
-        form input[type="radio"] + label {
-            cursor: pointer;
-            vertical-align: middle;
-        }
-
-        /* Pengaturan Gender */
         .gender-options {
             display: flex;
             align-items: center;
@@ -314,7 +297,6 @@ if (!is_array($selectedInterests)) {
             margin-top: 8px;
         }
 
-        /* Pengaturan Collection Interests */
         .collection-options {
             display: flex;
             flex-direction: column;
@@ -329,7 +311,6 @@ if (!is_array($selectedInterests)) {
             gap: 4px;
         }
 
-        /* Pengaturan Terms and Conditions dan Privacy Policy */
         .agreement-options {
             display: flex;
             flex-direction: column;
@@ -349,45 +330,64 @@ if (!is_array($selectedInterests)) {
             margin-top: 5px;
         }
 
-        /* Tampilan pada layar kecil */
-        @media (max-width: 600px) {
-            .main-form {
-                width: auto;
-                max-width: calc(100% - 20px);
-                margin: 25px auto 0;
-            }
+        .error-message {
+            margin-bottom: 15px;
+            color: #ff7777;
+        }
 
-            form input[type="text"],
-            form input[type="email"],
-            form input[type="password"],
-            form input[type="date"],
-            form select {
-                width: 100%;
-            }
+        .error-message p {
+            margin: 5px 0;
+        }
 
-            h2 {
-                font-size: 30px;
-            }
+        .register-link,
+        .back-link {
+            display: block;
+            margin-top: 18px;
+            color: #F9D71C;
+            text-align: center;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .register-link:hover,
+        .back-link:hover,
+        .privacy-inf:hover {
+            text-decoration: underline;
         }
 
         .privacy-inf {
             color: white;
             text-decoration: underline;
         }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 20px 15px;
+            }
+
+            .main-form {
+                width: 100%;
+                margin: 10px auto;
+            }
+
+            fieldset {
+                padding: 20px;
+            }
+
+            h2 {
+                font-size: 30px;
+            }
+        }
     </style>
 </head>
 
 <body>
-
-<form action="Register-page.php" method="post" class="main-form">
-
+<form action="register-page.php" method="POST" class="main-form">
     <fieldset>
-
         <h2>Registration Form</h2>
 
-        <!-- Pesan kesalahan -->
         <?php if (!empty($errors)): ?>
-            <div style="color: #ff7777; margin-bottom: 15px;">
+            <div class="error-message" role="alert">
                 <?php foreach ($errors as $error): ?>
                     <p><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
                 <?php endforeach; ?>
@@ -457,25 +457,13 @@ if (!is_array($selectedInterests)) {
 
             <select id="language" name="language" required>
                 <option value="">-- Select Language --</option>
-
-                <option
-                    value="english"
-                    <?= (($_POST['language'] ?? '') === 'english') ? 'selected' : '' ?>
-                >
+                <option value="english" <?= (($_POST['language'] ?? '') === 'english') ? 'selected' : '' ?>>
                     English
                 </option>
-
-                <option
-                    value="dutch"
-                    <?= (($_POST['language'] ?? '') === 'dutch') ? 'selected' : '' ?>
-                >
+                <option value="dutch" <?= (($_POST['language'] ?? '') === 'dutch') ? 'selected' : '' ?>>
                     Dutch
                 </option>
-
-                <option
-                    value="indonesian"
-                    <?= (($_POST['language'] ?? '') === 'indonesian') ? 'selected' : '' ?>
-                >
+                <option value="indonesian" <?= (($_POST['language'] ?? '') === 'indonesian') ? 'selected' : '' ?>>
                     Indonesian
                 </option>
             </select>
@@ -484,58 +472,27 @@ if (!is_array($selectedInterests)) {
         <p>
             <label>Collection Interests</label><br>
 
-            <input
-                type="checkbox"
-                id="painting"
-                name="interest[]"
-                value="painting"
-                <?= in_array('painting', $selectedInterests, true) ? 'checked' : '' ?>
-            >
-            <label for="painting">Paintings</label>
+            <?php
+            $interestOptions = [
+                'painting' => 'Paintings',
+                'drawing' => 'Drawings',
+                'letters' => 'Letters',
+                'prints' => 'Prints',
+                'others' => 'Others'
+            ];
+            ?>
 
-            <br>
-
-            <input
-                type="checkbox"
-                id="drawing"
-                name="interest[]"
-                value="drawing"
-                <?= in_array('drawing', $selectedInterests, true) ? 'checked' : '' ?>
-            >
-            <label for="drawing">Drawings</label>
-
-            <br>
-
-            <input
-                type="checkbox"
-                id="letters"
-                name="interest[]"
-                value="letters"
-                <?= in_array('letters', $selectedInterests, true) ? 'checked' : '' ?>
-            >
-            <label for="letters">Letters</label>
-
-            <br>
-
-            <input
-                type="checkbox"
-                id="prints"
-                name="interest[]"
-                value="prints"
-                <?= in_array('prints', $selectedInterests, true) ? 'checked' : '' ?>
-            >
-            <label for="prints">Prints</label>
-
-            <br>
-
-            <input
-                type="checkbox"
-                id="others"
-                name="interest[]"
-                value="others"
-                <?= in_array('others', $selectedInterests, true) ? 'checked' : '' ?>
-            >
-            <label for="others">Others</label>
+            <?php foreach ($interestOptions as $value => $label): ?>
+                <input
+                    type="checkbox"
+                    id="<?= $value ?>"
+                    name="interest[]"
+                    value="<?= $value ?>"
+                    <?= in_array($value, $selectedInterests, true) ? 'checked' : '' ?>
+                >
+                <label for="<?= $value ?>"><?= $label ?></label>
+                <br>
+            <?php endforeach; ?>
         </p>
 
         <p>
@@ -573,41 +530,41 @@ if (!is_array($selectedInterests)) {
             >
         </p>
 
-        <p>
-            <input
-                type="checkbox"
-                id="terms"
-                name="terms"
-                value="accepted"
-                <?= isset($_POST['terms']) ? 'checked' : '' ?>
-                required
-            >
+        <div class="agreement-options">
+            <div class="option">
+                <input
+                    type="checkbox"
+                    id="terms"
+                    name="terms"
+                    value="accepted"
+                    <?= isset($_POST['terms']) ? 'checked' : '' ?>
+                    required
+                >
+                <label for="terms">
+                    I agree to the
+                    <a class="privacy-inf" href="privacy-policy.php">
+                        Terms and Conditions.
+                    </a>
+                </label>
+            </div>
 
-            <label for="terms">
-                I agree to the
-                <a class="privacy-inf" href="privacy-policy.php">
-                    Terms and Conditions.
-                </a>
-            </label>
-
-            <br>
-
-            <input
-                type="checkbox"
-                id="privacy"
-                name="privacy"
-                value="accepted"
-                <?= isset($_POST['privacy']) ? 'checked' : '' ?>
-                required
-            >
-
-            <label for="privacy">
-                I have read and understood the
-                <a class="privacy-inf" href="privacy-policy.php">
-                    Privacy Policy.
-                </a>
-            </label>
-        </p>
+            <div class="option">
+                <input
+                    type="checkbox"
+                    id="privacy"
+                    name="privacy"
+                    value="accepted"
+                    <?= isset($_POST['privacy']) ? 'checked' : '' ?>
+                    required
+                >
+                <label for="privacy">
+                    I have read and understood the
+                    <a class="privacy-inf" href="privacy-policy.php">
+                        Privacy Policy.
+                    </a>
+                </label>
+            </div>
+        </div>
 
         <div class="btn">
             <button type="submit">Create Account</button>
@@ -617,13 +574,10 @@ if (!is_array($selectedInterests)) {
             Already have an account? Login here
         </a>
 
-        <a href="index.php" class="back-link">
+        <a href="../index.php" class="back-link">
             Back to Home
         </a>
-
     </fieldset>
-
 </form>
-
 </body>
 </html>

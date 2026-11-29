@@ -1,25 +1,31 @@
+
+/* =========================================================
+   DASHBOARD USER — VAN GOGH MUSEUM
+========================================================= */
+
 /* ========================================
    DASAR HALAMAN
 ======================================== */
 
 html,
 body {
+    width: 100%;
+    min-height: 100%;
     margin: 0;
     padding: 0;
-    width: 100%;
-
 }
 
 .user-dashboard-page {
     min-height: 100vh;
     margin: 0;
-    
+    color: #171717;
     background-image: url("../assets/images/background/Vangogh-Museum Entrance-D.jpg");
     background-size: cover;
     background-position: center;
+    background-repeat: no-repeat;
     background-attachment: fixed;
-
     font-family: "Outfit", sans-serif;
+    font-size: 17px;
     font-weight: 400;
 }
 
@@ -27,7 +33,6 @@ body {
 .user-dashboard-page *::before,
 .user-dashboard-page *::after {
     box-sizing: border-box;
-    
 }
 
 /* ========================================
@@ -39,8 +44,8 @@ body {
     align-items: center;
     min-height: 54px;
     padding: 10px 28px;
-    color: #000000;
-    background-color: #f9d71c;
+    color: #000;
+    background: #f9d71c;
     border-bottom: 1px solid rgba(255,255,255,.2);
 }
 
@@ -48,42 +53,141 @@ body {
     display: flex;
     align-items: center;
     gap: 10px;
-    color: #000000;
+    color: #000;
     font-size: 32px;
     font-weight: 700;
     text-decoration: none;
 }
 
+/* Header mandiri dashboard user */
+
+.user-dashboard-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    min-height: 66px;
+    padding: 10px 4%;
+    background: #fff;
+    border-bottom: 1px solid #dedede;
+}
+
+.user-dashboard-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    color: #171717;
+    font-size: 21px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.user-dashboard-brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 40px;
+    background: #f9d71c;
+    color: #171717;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: .4px;
+}
+
+.user-dashboard-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.user-dashboard-topbar-label {
+    color: #777;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 1px;
+}
+
+.user-dashboard-topbar-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 11px;
+    border: 1px solid #e2e2e2;
+    color: #171717;
+    font-size: 16px;
+}
+
+.user-dashboard-user-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #fff4b6;
+    color: #51440c;
+    font-size: 21px;
+}
+
 /* ========================================
-   LAYOUT
+   LAYOUT UTAMA
 ======================================== */
 
 .user-dashboard-layout {
     display: flex;
-    align-items: stretch;
-    width: 100%;
-    margin: 0;
+    align-items: flex-start;
+    gap: 15px;
+    width: 95%;
+    max-width: 1500px;
+    margin: 20px auto;
     padding: 0;
-    background: #f7f9fb;
+    background: transparent;
 }
 
 /* ========================================
-   SIDEBAR
+   SIDEBAR PROFIL
 ======================================== */
 
 .user-profile-sidebar {
-    width: 274px;
-    flex: 0 0 274px;
-    padding: 25px 19px;
-    color: white;
+    position: sticky;
+    top: 80px;
+    display: flex;
+    flex: 0 0 245px;
+    flex-direction: column;
+    align-items: stretch;
+    width: 245px;
+    min-height: calc(100vh - 100px);
+    padding: 0 0 14px;
+    overflow: hidden;
+    color: #fff;
     background-image:
-        linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75)),
+        linear-gradient(rgba(0, 0, 0, .75), rgba(0, 0, 0, .75)),
         url("../assets/images/background/Vangogh-Museum Entrance-D.jpg");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
     background-attachment: fixed;
+    border-radius: 7px;
 }
+
+.user-profile-sidebar::before {
+    content: "AREA MEMBER";
+    display: block;
+    order: -1;
+    padding: 13px 16px;
+    background: #f9d71c;
+    border-bottom: 1px solid #d1b21a;
+    color: #171717;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .5px;
+}
+
+/* Avatar */
 
 .profile-avatar {
     display: flex;
@@ -91,12 +195,12 @@ body {
     justify-content: center;
     width: 130px;
     height: 130px;
-    margin: 0 auto 15px;
+    margin: 22px auto 15px;
     overflow: hidden;
     border: 1px solid #c8ced3;
     border-radius: 5px;
     background: #f2ff00;
-    color: #000000;
+    color: #000;
 }
 
 .profile-avatar span {
@@ -106,64 +210,80 @@ body {
     width: 100%;
     height: 100%;
     background: linear-gradient(145deg, #c4c7c9, #e1e3e4);
+    color: #000;
     font-size: 65px;
     font-weight: 500;
 }
+
+/* Nama pengguna */
 
 .profile-name {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
-    margin-bottom: 20px;
+    gap: 5px;
+    margin: 0;
+    padding: 0 15px 19px;
     text-align: center;
 }
 
 .profile-name strong {
-    font-size: 35px;
+    max-width: 100%;
+    color: #fff;
+    font-size: 21px;
+    font-weight: 600;
     overflow-wrap: anywhere;
 }
 
 .profile-name span {
-    color: #5d6871;
+    color: #ddd;
     font-size: 15px;
 }
+
+/* Tombol sidebar */
 
 .sidebar-primary-button,
 .sidebar-logout-button {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 8px;
-    width: 100%;
-    margin-bottom: 8px;
-    padding: 11px 12px;
-    border-radius: 4px;
+    width: auto;
+    min-height: 44px;
+    margin: 0;
+    padding: 11px 17px;
+    border: 0;
+    border-left: 3px solid transparent;
+    border-radius: 0;
     color: #fff;
-    text-align: center;
-    font-size: 16px;
+    text-align: left;
+    font-size: 17px;
+    font-weight: 400;
     text-decoration: none;
     transition: background-color .2s ease;
 }
 
 .sidebar-primary-button {
-    background: #ffd000;
-    color: #000;
+    background: rgba(255,255,255,.08);
+    color: #fff;
     font-weight: 500;
-    font-size: 18px;
 }
 
 .sidebar-primary-button:hover {
-    background: #000000;
-    color: #ffd000;
+    border-left-color: #d5ad00;
+    background: #ffd000;
+    color: #171717;
 }
 
 .sidebar-logout-button {
-    background: #a83a32;
+    margin-top: auto;
+    border-top: 1px solid rgba(255,255,255,.2);
+    background: rgba(255,255,255,.08);
+    color: #fff;
 }
 
 .sidebar-logout-button:hover {
-    background: #ff1100;
+    background: #a83a32;
     color: #fff;
 }
 
@@ -174,52 +294,57 @@ body {
 .user-dashboard-main {
     flex: 1;
     min-width: 0;
-    padding: 24px 20px;
-    background-image: url("../assets/images/background/Interior E.jpg");
-
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
+    min-height: 1000px;
+    padding: 28px 30px 40px;
+    border-radius: 7px;
+    background-color: white;
 }
+
+/* Label member */
 
 .member-label {
     display: flex;
     align-items: center;
     gap: 8px;
-    color: #00ca36;
-    font-size: 17px;
+    color: #777;
+    font-size: 14px;
+    letter-spacing: .7px;
+    text-transform: uppercase;
 }
 
 .member-dot {
-    width: 11px;
-    height: 11px;
-    border: 2px solid #2aa66a;
+    width: 9px;
+    height: 9px;
+    border: 0;
     border-radius: 50%;
+    background: #278355;
 }
+
+/* Sambutan */
 
 .welcome-heading {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 14px;
-    margin-top: 4px;
+    gap: 10px;
+    margin-top: 8px;
 }
 
 .welcome-heading h1 {
     margin: 0;
-    color: #24333f;
-    font-size: 60px;
-    font-weight: 600;
+    color: #171717;
+    font-size: 44px;
+    line-height: 1.15;
+    font-weight: 500;
+    letter-spacing: -.7px;
     overflow-wrap: anywhere;
 }
 
-
-
 .welcome-description {
-    margin: 12px 0 24px;
-    color: #293640;
-    font-size: 17px;
+    margin: 9px 0 25px;
+    color: #333;
+    font-size: 18px;
+    font-weight: 300;
     line-height: 1.7;
 }
 
@@ -228,11 +353,12 @@ body {
 ======================================== */
 
 .dashboard-tabs {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
     width: 100%;
-    margin-top: 15px;
-    border-bottom: 1px solid #000000;
+    margin: 0 0 22px;
+    border-bottom: 1px solid #222;
 }
 
 .dashboard-tabs a {
@@ -241,60 +367,59 @@ body {
     justify-content: center;
     min-width: 0;
     min-height: 48px;
-    padding: 10px 8px;
-    border: 1px solid transparent;
-    border-bottom: 0;
-    color: #000000;
+    padding: 11px 18px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    color: #444;
     text-align: center;
     text-decoration: none;
     font-size: 17px;
-    font-weight: 600;
+    font-weight: 400;
     overflow-wrap: anywhere;
     transition: background-color .2s ease;
 }
 
 .dashboard-tabs a:hover {
-    background: #f9d71c;
-    color: #000000;
+    background: #ffd000;
+    color: #171717;
 }
 
 .dashboard-tabs a.active {
-    position: relative;
-    top: 1px;
-    border-color: #d6dce1;
-    border-bottom: 1px solid #fff;
-    background: #000000;
-    color: #f9d71c;
-    font-weight: 800;
+    position: static;
+    border: 0;
+    border-bottom: 3px solid #d5ad00;
+    background: #ffd000;
+    color: #171717;
     font-size: 17px;
+    font-weight: 600;
 }
 
 /* ========================================
-   PANEL
+   PANEL KONTEN
 ======================================== */
 
 .dashboard-panel {
     min-width: 0;
-    padding: 24px 20px 28px;
+    padding: 0;
     background: #fff;
-    border: 1px solid #19354c;
-    border-top: 0;
+    border: 0;
 }
 
 .dashboard-panel h2 {
     margin: 0 0 12px;
-    padding-left: 16px;
-    border-left: 4px solid #f9d71c;
-    color: #000000;
+    padding: 0 0 13px;
+    border: 0;
+    border-bottom: 1px solid #d8d8d8;
+    color: #171717;
     font-size: 28px;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .panel-intro {
-    margin: 0 0 24px;
-    color: #000000;
-    font-size: 16px;
-    line-height: 1.6;
+    margin: 0 0 20px;
+    color: #666;
+    font-size: 17px;
+    line-height: 1.7;
 }
 
 /* ========================================
@@ -304,8 +429,8 @@ body {
 .summary-cards {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 15px;
-    margin-bottom: 30px;
+    gap: 12px;
+    margin-bottom: 26px;
 }
 
 .summary-card {
@@ -313,10 +438,11 @@ body {
     align-items: center;
     gap: 13px;
     min-width: 0;
-    min-height: 100px;
-    padding: 17px;
-    background: #fdfdfb;
-    border: 1px solid #e0e4e7;
+    min-height: 105px;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #d6d6d6;
+    border-top: 4px solid #f9d71c;
 }
 
 .summary-icon {
@@ -324,11 +450,11 @@ body {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 42px;
-    height: 42px;
-    background: #fff3ad;
-    color: #283b48;
-    font-size: 25px;
+    width: 52px;
+    height: 52px;
+    background: #fff4b6;
+    color: #6d5a00;
+    font-size: 30px;
 }
 
 .summary-card > div {
@@ -339,18 +465,19 @@ body {
 }
 
 .summary-label {
-    color: #68747d;
-    font-size: 14px;
+    color: #777;
+    font-size: 15px;
 }
 
 .summary-card strong {
-    color: #263844;
-    font-size: 30px;
+    color: #171717;
+    font-size: 31px;
+    font-weight: 500;
 }
 
 .summary-card .status-active {
     color: #278355;
-    font-size: 17px;
+    font-size: 18px;
 }
 
 /* ========================================
@@ -368,15 +495,15 @@ body {
 
 .section-heading-row h3 {
     margin: 0;
-    color: #000000;
-    font-size: 20px;
-    font-weight: 600;
+    color: #171717;
+    font-size: 21px;
+    font-weight: 500;
 }
 
 .section-heading-row > a,
 .table-link {
-    color: #000000;
-    font-size: 15px;
+    color: #1b4e7a;
+    font-size: 16px;
     text-decoration: underline;
 }
 
@@ -393,6 +520,8 @@ body {
 .table-scroll {
     width: 100%;
     overflow-x: auto;
+    border: 1px solid #dedede;
+    border-radius: 3px;
 }
 
 .dashboard-table {
@@ -403,32 +532,130 @@ body {
 
 .dashboard-table th,
 .dashboard-table td {
-    padding: 14px 13px;
-    border: 1px solid #d9dee2;
+    padding: 13px 12px;
+    border: 0;
+    border-bottom: 1px solid #e3e3e3;
     text-align: left;
     white-space: nowrap;
 }
 
 .dashboard-table thead th {
-    background: #f0f2f3;
-    color: #000000;
+    background: #f9d71c;
+    color: #171717;
+    font-size: 16px;
     font-weight: 600;
 }
 
 .dashboard-table tbody tr:nth-child(even) {
-    background: #f5f6f7;
+    background: #fafafa;
 }
 
 .dashboard-table tbody tr:hover {
-    background: #f9d71c;
+    background: #fffdf1;
 }
+
+/* Status */
 
 .status-pill {
     display: inline-block;
     padding: 5px 9px;
-    background: #f9d71c;
-    color: #5d4b00;
+    border-radius: 2px;
+    background: #f4edc8;
+    color: #4e430d;
     font-size: 14px;
+}
+
+.status-confirmed {
+    background: #e2f2e8;
+    color: #21633b;
+}
+
+.status-pending {
+    background: #fff0c2;
+    color: #705600;
+}
+
+.status-cancelled {
+    background: #fff0ee;
+    color: #842d26;
+}
+
+/* ========================================
+   PESAN DASHBOARD
+======================================== */
+
+.dashboard-message {
+    margin-bottom: 17px;
+    padding: 11px 14px;
+    border: 1px solid #d9c65a;
+    background: #fff7ce;
+    color: #51440c;
+    font-size: 16px;
+}
+
+.dashboard-message.success {
+    border-left: 3px solid #278355;
+}
+
+.dashboard-message.error {
+    border: 1px solid #c76b63;
+    border-left: 3px solid #c76b63;
+    background: #fff0ee;
+    color: #842d26;
+}
+
+/* ========================================
+   TOMBOL AKSI TIKET DAN KOLEKSI
+======================================== */
+
+.ticket-cancel-button,
+.ticket-view-link,
+.small-outline-button,
+.dashboard-action-button {
+    display: inline-block;
+    padding: 8px 11px;
+    border-radius: 3px;
+    font-family: "Outfit", sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.ticket-cancel-button {
+    border: 1px solid #a02d25;
+    background: #fff;
+    color: #a02d25;
+}
+
+.ticket-cancel-button:hover {
+    background: #fff0ee;
+}
+
+.ticket-view-link {
+    color: #1b4e7a;
+}
+
+.small-outline-button {
+    border: 1px solid #344f60;
+    color: #171717;
+}
+
+.small-outline-button:hover {
+    background: #f9d71c;
+    color: #111;
+}
+
+.dashboard-action-button {
+    margin-top: 20px;
+    border: 1px solid #000;
+    background: #000;
+    color: #ffe646;
+}
+
+.dashboard-action-button:hover {
+    background: #f9d71c;
+    color: #111;
 }
 
 /* ========================================
@@ -451,26 +678,27 @@ body {
     flex-wrap: wrap;
     gap: 13px;
     padding: 13px;
-    border: 1px solid #e0e4e7;
+    border: 1px solid #dedede;
+    border-radius: 3px;
 }
 
 .saved-item-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
     flex-shrink: 0;
-    background: #fff3ad;
-    color: #5d4b00;
-    font-size: 23px;
+    width: 48px;
+    height: 48px;
+    background: #fff4b6;
+    color: #6d5a00;
+    font-size: 27px;
 }
 
 .saved-item-info {
     display: flex;
+    flex: 1;
     flex-direction: column;
     gap: 4px;
-    flex: 1;
     min-width: 0;
 }
 
@@ -483,30 +711,6 @@ body {
     font-size: 15px;
 }
 
-.small-outline-button,
-.dashboard-action-button {
-    display: inline-block;
-    padding: 8px 11px;
-    border: 1px solid #344f60;
-    border-radius: 3px;
-    font-size: 16px;
-    font-weight: 600;
-    text-decoration: none;
-    white-space: nowrap;
-}
-
-.small-outline-button:hover,
-.dashboard-action-button:hover {
-    background: #f9d71c;
-    color: #111;
-}
-
-.dashboard-action-button {
-    margin-top: 20px;
-    background: #000000;
-    color: #ffe646;
-}
-
 /* ========================================
    TAMPILAN KOSONG
 ======================================== */
@@ -517,9 +721,9 @@ body {
     align-items: center;
     gap: 10px;
     padding: 35px 20px;
+    border: 1px dashed #d0d0d0;
+    background: #fafafa;
     text-align: center;
-    background: #fafbfc;
-    border: 1px dashed #ccd3d8;
 }
 
 .empty-state > span {
@@ -545,9 +749,8 @@ body {
 ======================================== */
 
 .account-information {
-    border: 1px solid #dfe4e7;
-    padding-right: 30px;
-    padding-left: 30px;
+    padding: 0;
+    border: 1px solid #dedede;
 }
 
 .account-information > div {
@@ -555,607 +758,11 @@ body {
     justify-content: space-between;
     gap: 20px;
     padding: 15px;
-    border-bottom: 1px solid #e5e8ea;
+    border-bottom: 1px solid #e5e5e5;
 }
 
 .account-information > div:last-child {
     border-bottom: 0;
-}
-
-.account-information span {
-    color: #000000;
-    font-size: 16px;
-    font-weight: 800;
-}
-
-.account-information strong {
-    overflow-wrap: anywhere;
-    text-align: right;
-    font-size: 16px;
-}
-
-
-/* ========================================
-   FOOTER
-======================================== */
-
-.user-dashboard-page footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 20px;
-    min-height: 150px;
-    height: auto;
-    padding: 25px 45px;
-    margin: 0;
-    background-color: rgba(242, 201, 76, 0.9);
-}
-
-.user-dashboard-page footer p {
-    margin: 0;
-    font-size: 16px;
-    line-height: 1.6;
-}
-
-/* ========================================
-   TABLET
-======================================== */
-
-@media (max-width: 1000px) {
-    .user-profile-sidebar {
-        width: 225px;
-        flex-basis: 225px;
-        padding: 25px 15px;
-    }
-
-    .profile-avatar {
-        width: 120px;
-        height: 120px;
-    }
-
-    .summary-cards {
-        grid-template-columns: 1fr;
-    }
-
-    .dashboard-tabs a {
-        font-size: 15px;
-    }
-
-    .user-dashboard-main {
-        padding: 22px 16px;
-    }
-
-    .dashboard-panel {
-        padding: 20px 15px;
-    }
-}
-
-/* ========================================
-   HP
-======================================== */
-
-@media (max-width: 700px) {
-    .user-dashboard-layout {
-        flex-direction: column;
-        
-    }
-
-    .user-profile-sidebar {
-        display: grid;
-        grid-template-columns: 75px minmax(0, 1fr);
-        align-items: center;
-        gap: 10px 15px;
-        width: 100%;
-        flex: 0 0 auto;
-        padding: 16px;
-    }
-
-    .profile-avatar {
-        grid-column: 1;
-        grid-row: 1 / span 2;
-        width: 75px;
-        height: 75px;
-        margin: 0;
-    }
-
-    .profile-avatar span {
-        font-size: 38px;
-    }
-
-    .profile-name {
-        grid-column: 2;
-        align-items: flex-start;
-        margin: 0;
-        text-align: left;
-    }
-
-    .sidebar-primary-button {
-        grid-column: 2;
-        margin: 0;
-    }
-
-    .sidebar-logout-button {
-        grid-column: 1 / -1;
-        margin: 0;
-    }
-
-    .user-dashboard-main {
-        width: 100%;
-        padding: 20px 12px;
-    }
-
-    .dashboard-tabs {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .dashboard-tabs a {
-        min-height: 44px;
-        padding: 9px 5px;
-        border-bottom: 1px solid #d6dce1;
-        font-size: 15px;
-    }
-
-    .dashboard-tabs a.active {
-        border-bottom-color: #fff;
-    }
-
-    .dashboard-panel {
-        padding: 18px 12px;
-    }
-
-    .dashboard-panel h2 {
-        font-size: 24px;
-    }
-
-    .welcome-heading h1 {
-        font-size: 32px;
-    }
-
-    .welcome-description {
-        margin-bottom: 18px;
-        font-size: 16px;
-    }
-
-    .account-information > div {
-        flex-direction: column;
-        gap: 6px;
-    }
-
-    .account-information strong {
-        text-align: left;
-    }
-
-    .user-dashboard-page footer {
-        align-items: flex-start;
-        flex-direction: column;
-        padding: 25px 20px;
-    }
-}
-
-/* HP KECIL */
-
-@media (max-width: 380px) {
-    .dashboard-tabs {
-        grid-template-columns: 1fr;
-    }
-
-    .section-heading-row {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .saved-item {
-        align-items: flex-start;
-    }
-}
-
-
-
-/* =========================================================
-   PENYESUAIAN UI — SELARAS DENGAN DASHBOARD ADMIN
-   Hanya mengubah tampilan; struktur dan fungsi PHP tetap.
-========================================================= */
-
-.user-dashboard-page {
-    min-height: 100vh;
-    color: #171717;
-    background: #f1f1ed;
-    font-family: "Outfit", sans-serif;
-    font-size: 17px;
-}
-
-/* Area dashboard mengikuti lebar dan jarak dashboard admin */
-.user-dashboard-layout {
-    display: flex;
-    align-items: flex-start;
-    gap: 15px;
-    width: 95%;
-    max-width: 1500px;
-    margin: 20px auto;
-    padding: 0;
-    background: transparent;
-}
-
-/* Sidebar profil dibuat seperti sidebar admin */
-.user-profile-sidebar {
-    position: sticky;
-    top: 80px;
-    display: flex;
-    flex: 0 0 245px;
-    flex-direction: column;
-    align-items: stretch;
-    width: 245px;
-    min-height: calc(100vh - 100px);
-    padding: 0 0 14px;
-    color: #171717;
-    background: #fff;
-    background-image: none;
-    border-radius: 7px;
-    overflow: hidden;
-}
-
-.profile-avatar {
-    width: 76px;
-    height: 76px;
-    margin: 22px auto 12px;
-    border: 1px solid #dedede;
-    border-radius: 50%;
-    background: #f3f3f3;
-    color: #171717;
-}
-
-.profile-avatar span {
-    background: #e6e6e6;
-    color: #333;
-    font-size: 38px;
-    font-weight: 500;
-}
-
-.profile-name {
-    align-items: center;
-    gap: 5px;
-    margin: 0;
-    padding: 0 15px 19px;
-    text-align: center;
-}
-
-.profile-name strong {
-    max-width: 100%;
-    color: #171717;
-    font-size: 21px;
-    font-weight: 600;
-}
-
-.profile-name span {
-    color: #777 !important;
-    font-size: 15px;
-}
-
-.user-profile-sidebar::before {
-    content: "AREA MEMBER";
-    display: block;
-    order: -1;
-    padding: 13px 16px;
-    background: #F9D71C;
-    border-bottom: 1px solid #d1b21a;
-    color: #171717;
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: .5px;
-}
-
-.sidebar-primary-button,
-.sidebar-logout-button {
-    justify-content: flex-start;
-    width: auto;
-    min-height: 44px;
-    margin: 0;
-    padding: 11px 17px;
-    border: 0;
-    border-left: 3px solid transparent;
-    border-radius: 0;
-    background: #fff;
-    color: #171717;
-    text-align: left;
-    font-size: 17px;
-    font-weight: 400;
-}
-
-.sidebar-primary-button:hover {
-    border-left-color: #d5ad00;
-    background: #ffd000;
-    color: #171717;
-}
-
-.sidebar-logout-button {
-    margin-top: auto;
-    border-top: 1px solid #e6e6e6;
-    color: #8d3029;
-}
-
-.sidebar-logout-button:hover {
-    background: #ffd000;
-    color: #8d3029;
-}
-
-/* Konten utama seperti panel putih dashboard admin */
-.user-dashboard-main {
-    flex: 1;
-    min-width: 0;
-    min-height: 1000px;
-    padding: 28px 30px 40px;
-    background: #fff;
-    background-image: none;
-    border-radius: 7px;
-}
-
-.member-label {
-    gap: 8px;
-    color: #777;
-    font-size: 14px;
-    letter-spacing: .7px;
-    text-transform: uppercase;
-}
-
-.member-dot {
-    width: 9px;
-    height: 9px;
-    border: 0;
-    background: #278355;
-}
-
-.welcome-heading {
-    gap: 10px;
-    margin-top: 8px;
-}
-
-.welcome-heading h1 {
-    color: #171717;
-    font-size: 44px;
-    line-height: 1.15;
-    font-weight: 500;
-    letter-spacing: -.7px;
-}
-
-.welcome-description {
-    margin: 9px 0 25px;
-    color: #666;
-    font-size: 18px;
-    font-weight: 300;
-    line-height: 1.7;
-}
-
-/* Navigasi tab tetap memakai URL/tab yang sama */
-.dashboard-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0;
-    margin: 0 0 22px;
-    border-bottom: 1px solid #222;
-}
-
-.dashboard-tabs a {
-    justify-content: center;
-    min-height: 48px;
-    padding: 11px 18px;
-    border: 0;
-    border-bottom: 3px solid transparent;
-    color: #444;
-    font-size: 17px;
-    font-weight: 400;
-}
-
-.dashboard-tabs a:hover {
-    background: #ffd000;
-    color: #171717;
-}
-
-.dashboard-tabs a.active {
-    position: static;
-    border: 0;
-    border-bottom: 3px solid #d5ad00;
-    background: #ffd000;
-    color: #171717;
-    font-size: 17px;
-    font-weight: 600;
-}
-
-/* Panel isi lebih sederhana, mengikuti panel admin */
-.dashboard-panel {
-    min-width: 0;
-    padding: 0;
-    background: #fff;
-    border: 0;
-}
-
-.dashboard-panel h2 {
-    margin: 0 0 12px;
-    padding: 0 0 13px;
-    border-left: 0;
-    border-bottom: 1px solid #d8d8d8;
-    color: #171717;
-    font-size: 28px;
-    font-weight: 500;
-}
-
-.panel-intro {
-    margin: 0 0 20px;
-    color: #666;
-    font-size: 17px;
-    line-height: 1.7;
-}
-
-/* Ringkasan */
-.summary-cards {
-    gap: 12px;
-    margin-bottom: 26px;
-}
-
-.summary-card {
-    min-height: 105px;
-    padding: 16px;
-    background: #fff;
-    border: 1px solid #d6d6d6;
-    border-top: 4px solid #F9D71C;
-}
-
-.summary-icon {
-    background: #fff4b6;
-    color: #6d5a00;
-}
-
-.summary-label {
-    color: #777;
-    font-size: 15px;
-}
-
-.summary-card strong {
-    color: #171717;
-    font-size: 31px;
-    font-weight: 500;
-}
-
-.summary-card .status-active {
-    color: #278355;
-    font-size: 18px;
-}
-
-/* Judul bagian dan tabel */
-.section-heading-row h3 {
-    color: #171717;
-    font-size: 21px;
-    font-weight: 500;
-}
-
-.section-heading-row > a,
-.table-link {
-    color: #1b4e7a;
-    font-size: 16px;
-}
-
-.table-scroll {
-    border: 1px solid #dedede;
-    border-radius: 3px;
-}
-
-.dashboard-table {
-    font-size: 16px;
-}
-
-.dashboard-table th,
-.dashboard-table td {
-    padding: 13px 12px;
-    border: 0;
-    border-bottom: 1px solid #e3e3e3;
-}
-
-.dashboard-table thead th {
-    background: #F9D71C;
-    color: #171717;
-    font-size: 16px;
-    font-weight: 600;
-}
-
-.dashboard-table tbody tr:nth-child(even) {
-    background: #fafafa;
-}
-
-.dashboard-table tbody tr:hover {
-    background: #fffdf1;
-}
-
-.status-pill {
-    padding: 5px 9px;
-    border-radius: 2px;
-    background: #f4edc8;
-    color: #4e430d;
-    font-size: 14px;
-}
-
-.status-confirmed {
-    background: #e2f2e8;
-    color: #21633b;
-}
-
-.status-pending {
-    background: #fff0c2;
-    color: #705600;
-}
-
-.status-cancelled {
-    background: #fff0ee;
-    color: #842d26;
-}
-
-.dashboard-message {
-    margin-bottom: 17px;
-    padding: 11px 14px;
-    border: 1px solid #d9c65a;
-    border-radius: 0;
-    background: #fff7ce;
-    color: #51440c;
-    font-size: 16px;
-}
-
-.dashboard-message.success {
-    border-left: 3px solid #278355;
-}
-
-.dashboard-message.error {
-    border: 1px solid #c76b63;
-    border-left: 3px solid #c76b63;
-    background: #fff0ee;
-    color: #842d26;
-}
-
-.ticket-cancel-button,
-.ticket-view-link,
-.small-outline-button,
-.dashboard-action-button {
-    border-radius: 3px;
-    font-family: "Outfit", sans-serif;
-    font-size: 16px;
-}
-
-.ticket-cancel-button {
-    padding: 8px 11px;
-    border: 1px solid #a02d25;
-    background: #fff;
-    color: #a02d25;
-}
-
-.ticket-cancel-button:hover {
-    background: #fff0ee;
-}
-
-.ticket-view-link {
-    color: #1b4e7a;
-}
-
-.saved-item {
-    border: 1px solid #dedede;
-    border-radius: 3px;
-}
-
-.saved-item-icon {
-    background: #fff4b6;
-    color: #6d5a00;
-}
-
-.empty-state {
-    border: 1px dashed #d0d0d0;
-    background: #fafafa;
-}
-
-.account-information {
-    padding: 0;
-    border: 1px solid #dedede;
-}
-
-.account-information > div {
-    padding: 15px;
-    border-bottom: 1px solid #e5e5e5;
 }
 
 .account-information span {
@@ -1168,18 +775,50 @@ body {
     color: #171717;
     font-size: 17px;
     font-weight: 500;
+    overflow-wrap: anywhere;
+    text-align: right;
 }
 
-/* Footer konsisten dengan admin */
+/* ========================================
+   FOOTER
+======================================== */
+
 .user-dashboard-page footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
     min-height: 85px;
+    height: auto;
+    margin: 0;
     padding: 25px 4%;
     background: rgba(242, 201, 76, .94);
+    color: #171717;
+}
+
+.user-dashboard-page footer p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.user-dashboard-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 68px;
+    padding: 18px 4%;
+    background: #f2c94c;
     color: #171717;
     font-size: 16px;
 }
 
-/* Responsif */
+/* ========================================
+   RESPONSIVE TABLET
+======================================== */
+
 @media (max-width: 1000px) {
     .user-dashboard-layout {
         width: 97%;
@@ -1197,7 +836,23 @@ body {
     .welcome-heading h1 {
         font-size: 38px;
     }
+
+    .summary-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-tabs a {
+        font-size: 15px;
+    }
+
+    .dashboard-panel {
+        padding: 0;
+    }
 }
+
+/* ========================================
+   RESPONSIVE HP
+======================================== */
 
 @media (max-width: 700px) {
     .user-dashboard-layout {
@@ -1207,15 +862,55 @@ body {
     }
 
     .user-profile-sidebar {
-        position: static;
+        position: sticky;
+        top: 80px;
         display: flex;
-        width: 100%;
-        min-height: auto;
-        flex: 0 0 auto;
+        flex: 0 0 245px;
+        flex-direction: column;
+        align-items: stretch;
+        width: 245px;
+        min-height: calc(100vh - 100px);
+        padding: 0 0 14px;
+        overflow: hidden;
+        color: #fff;
+        background-image: url("../assets/images/background/Vangogh-Museum Entrance-D.jpg");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        border-radius: 7px;
+    }
+    /* Avatar tetap 130 x 130 px pada HP */
+    .profile-avatar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 130px;
+        height: 130px;
+        margin: 22px auto 15px;
+        overflow: hidden;
+        border: 1px solid #333;
+        border-radius: 5px;
+        background: #000;
+        color: #fff;
     }
 
-    .profile-avatar {
-        margin-top: 17px;
+    .profile-avatar span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        background: #000;
+        color: #fff;
+        font-size: 65px;
+        font-weight: 500;
+    }
+
+    .profile-name {
+        align-items: center;
+        margin: 0;
+        text-align: center;
     }
 
     .sidebar-primary-button,
@@ -1231,6 +926,7 @@ body {
         width: 100%;
         min-height: 600px;
         padding: 21px 15px;
+        background-attachment: scroll;
     }
 
     .dashboard-tabs {
@@ -1243,6 +939,7 @@ body {
         min-height: 44px;
         padding: 9px 10px;
         border-bottom: 1px solid #e3e3e3;
+        font-size: 15px;
     }
 
     .dashboard-tabs a.active {
@@ -1253,114 +950,59 @@ body {
         font-size: 32px;
     }
 
+    .welcome-description {
+        margin-bottom: 18px;
+        font-size: 16px;
+    }
+
     .summary-cards {
         grid-template-columns: 1fr;
     }
 
-    .user-dashboard-page footer {
+    .account-information > div {
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .account-information strong {
+        text-align: left;
+    }
+
+    .user-dashboard-page footer,
+    .user-dashboard-footer {
         align-items: flex-start;
         flex-direction: column;
         padding: 22px 20px;
     }
-}
 
-@media (max-width: 380px) {
-    .dashboard-tabs {
-        grid-template-columns: 1fr;
-    }
-}
-
-
-/* Header dan footer mandiri untuk dashboard-user.php */
-.user-dashboard-topbar {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 18px;
-    min-height: 66px;
-    padding: 10px 4%;
-    background: #fff;
-    border-bottom: 1px solid #dedede;
-}
-.user-dashboard-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 11px;
-    color: #171717;
-    text-decoration: none;
-    font-size: 21px;
-    font-weight: 600;
-}
-.user-dashboard-brand-mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 40px;
-    background: #F9D71C;
-    color: #171717;
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: .4px;
-}
-.user-dashboard-topbar-right {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-}
-.user-dashboard-topbar-label {
-    color: #777;
-    font-size: 14px;
-    font-weight: 500;
-    letter-spacing: 1px;
-}
-.user-dashboard-topbar-user {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 11px;
-    border: 1px solid #e2e2e2;
-    color: #171717;
-    font-size: 16px;
-}
-.user-dashboard-user-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 27px;
-    height: 27px;
-    border-radius: 50%;
-    background: #fff4b6;
-    color: #51440c;
-}
-.user-dashboard-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    min-height: 68px;
-    padding: 18px 4%;
-    background: #f2c94c;
-    color: #171717;
-    font-size: 16px;
-}
-@media (max-width: 600px) {
     .user-dashboard-topbar {
         align-items: flex-start;
         flex-direction: column;
         gap: 8px;
         padding: 11px 15px;
     }
+
     .user-dashboard-topbar-right {
         width: 100%;
         justify-content: space-between;
     }
-    .user-dashboard-footer {
+}
+
+/* ========================================
+   RESPONSIVE HP KECIL
+======================================== */
+
+@media (max-width: 380px) {
+    .dashboard-tabs {
+        grid-template-columns: 1fr;
+    }
+
+    .section-heading-row {
         align-items: flex-start;
         flex-direction: column;
-        padding: 18px 15px;
+    }
+
+    .saved-item {
+        align-items: flex-start;
     }
 }

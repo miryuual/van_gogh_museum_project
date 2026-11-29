@@ -51,6 +51,7 @@ function saveNewsImage(array $file, string $oldPath = ''): string
 }
 
 $editId = (int) ($_GET['edit'] ?? 0);
+$addMode = isset($_GET['add']) && $_GET['add'] == '1';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
@@ -63,15 +64,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('ID berita tidak valid.');
             }
 
-            $delete = mysqli_prepare(
-                $conn,
-                "DELETE FROM berita WHERE id_berita = ?"
-            );
+            $delete = mysqli_prepare($conn, "DELETE FROM berita WHERE id_berita = ?");
 
             if (!$delete) {
-                throw new RuntimeException(
-                    'Gagal menyiapkan penghapusan berita: ' . mysqli_error($conn)
-                );
+                throw new RuntimeException('Gagal menyiapkan penghapusan berita: ' . mysqli_error($conn));
             }
 
             mysqli_stmt_bind_param($delete, "i", $id);
@@ -83,28 +79,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             mysqli_stmt_close($delete);
             $editId = 0;
+            $addMode = false;
+
         } elseif ($action === 'save') {
             $id = (int) ($_POST['id_berita'] ?? 0);
-
             $title = trim($_POST['judul_berita'] ?? '');
             $date = $_POST['tanggal_berita'] ?? date('Y-m-d');
             $author = trim($_POST['penulis'] ?? '');
             $summary = trim($_POST['ringkasan'] ?? '');
-
             $body1 = trim($_POST['isi_berita_1'] ?? '');
             $body2 = trim($_POST['isi_berita_2'] ?? '');
-
             $status = $_POST['status'] ?? 'Draft';
 
-            if (
-                $title === '' ||
-                $author === '' ||
-                $summary === '' ||
-                $body1 === ''
-            ) {
-                throw new RuntimeException(
-                    'Judul, penulis, ringkasan, dan isi berita utama wajib diisi.'
-                );
+            if ($title === '' || $author === '' || $summary === '' || $body1 === '') {
+                throw new RuntimeException('Judul, penulis, ringkasan, dan isi berita utama wajib diisi.');
             }
 
             if (!in_array($status, ['Draft', 'Dipublikasikan'], true)) {
@@ -127,17 +115,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 );
 
                 if (!$q) {
-                    throw new RuntimeException(
-                        'Gagal mengambil data berita: ' . mysqli_error($conn)
-                    );
+                    throw new RuntimeException('Gagal mengambil data berita: ' . mysqli_error($conn));
                 }
 
                 mysqli_stmt_bind_param($q, "i", $id);
                 mysqli_stmt_execute($q);
-
                 $result = mysqli_stmt_get_result($q);
                 $old = mysqli_fetch_assoc($result);
-
                 mysqli_stmt_close($q);
 
                 if (!$old) {
@@ -148,20 +132,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $oldExtra = $old['gambar_tambahan'] ?? '';
             }
 
-            $main = saveNewsImage(
-                $_FILES['gambar_utama'] ?? [],
-                $oldMain
-            );
+            $main = saveNewsImage($_FILES['gambar_utama'] ?? [], $oldMain);
 
             if ($main === '') {
                 throw new RuntimeException('Gambar utama wajib diunggah.');
             }
 
-            $extra = saveNewsImage(
-                $_FILES['gambar_tambahan'] ?? [],
-                $oldExtra
-            );
-
+            $extra = saveNewsImage($_FILES['gambar_tambahan'] ?? [], $oldExtra);
             $extra = $extra !== '' ? $extra : null;
             $body2 = $body2 !== '' ? $body2 : null;
 
@@ -182,9 +159,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 );
 
                 if (!$update) {
-                    throw new RuntimeException(
-                        'Gagal menyiapkan perubahan berita: ' . mysqli_error($conn)
-                    );
+                    throw new RuntimeException('Gagal menyiapkan perubahan berita: ' . mysqli_error($conn));
                 }
 
                 mysqli_stmt_bind_param(
@@ -204,28 +179,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 mysqli_stmt_execute($update);
                 mysqli_stmt_close($update);
-
                 $message = 'Berita berhasil diperbarui.';
+
             } else {
                 $insert = mysqli_prepare(
                     $conn,
                     "INSERT INTO berita (
-                        judul_berita,
-                        tanggal_berita,
-                        penulis,
-                        ringkasan,
-                        gambar_utama,
-                        isi_berita_1,
-                        gambar_tambahan,
-                        isi_berita_2,
-                        status
+                        judul_berita, tanggal_berita, penulis, ringkasan,
+                        gambar_utama, isi_berita_1, gambar_tambahan,
+                        isi_berita_2, status
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
                 );
 
                 if (!$insert) {
-                    throw new RuntimeException(
-                        'Gagal menyiapkan penambahan berita: ' . mysqli_error($conn)
-                    );
+                    throw new RuntimeException('Gagal menyiapkan penambahan berita: ' . mysqli_error($conn));
                 }
 
                 mysqli_stmt_bind_param(
@@ -244,11 +211,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 mysqli_stmt_execute($insert);
                 mysqli_stmt_close($insert);
-
                 $message = 'Berita baru berhasil ditambahkan.';
             }
 
             $editId = 0;
+            $addMode = false;
         }
     } catch (Throwable $e) {
         $error = $e instanceof mysqli_sql_exception
@@ -262,10 +229,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $editing = null;
 
 if ($editId > 0) {
-    $q = mysqli_prepare(
-        $conn,
-        "SELECT * FROM berita WHERE id_berita = ?"
-    );
+    $q = mysqli_prepare($conn, "SELECT * FROM berita WHERE id_berita = ?");
 
     if (!$q) {
         die("Gagal menyiapkan data berita: " . mysqli_error($conn));
@@ -273,27 +237,21 @@ if ($editId > 0) {
 
     mysqli_stmt_bind_param($q, "i", $editId);
     mysqli_stmt_execute($q);
-
     $result = mysqli_stmt_get_result($q);
     $editing = mysqli_fetch_assoc($result);
-
     mysqli_stmt_close($q);
 
     if (!$editing) {
         $error = 'Berita tidak ditemukan.';
         $editId = 0;
+        $addMode = false;
     }
 }
 
 $search = trim($_GET['q'] ?? '');
 
 $sql = "
-    SELECT
-        id_berita,
-        judul_berita,
-        tanggal_berita,
-        penulis,
-        status
+    SELECT id_berita, judul_berita, tanggal_berita, penulis, status
     FROM berita
 ";
 
@@ -301,6 +259,7 @@ if ($search !== '') {
     $sql .= "
         WHERE judul_berita LIKE ?
         OR penulis LIKE ?
+        ORDER BY tanggal_berita DESC, id_berita DESC
     ";
 
     $keyword = "%{$search}%";
@@ -321,7 +280,6 @@ if ($search !== '') {
 }
 
 mysqli_stmt_execute($q);
-
 $result = mysqli_stmt_get_result($q);
 $news = [];
 
@@ -331,84 +289,46 @@ while ($row = mysqli_fetch_assoc($result)) {
 
 mysqli_stmt_close($q);
 
-admin_start(
-    'berita',
-    'Kelola Berita',
-    'Buat dan atur berita yang ditampilkan pada halaman museum.'
-);
-
+admin_start('berita', 'Kelola Berita', '');
 admin_flash($message);
 admin_flash($error, 'error');
 ?>
 
+<?php if ($addMode || $editing): ?>
+
 <section class="admin-panel">
     <div class="admin-panel-title">
         <div>
-            <h2><?= $editing ? 'Edit Berita' : 'Input Berita' ?></h2>
-            <p>Konten dengan status Draft belum ditampilkan kepada pengunjung.</p>
+            <h2><?= $editing ? 'Edit Berita' : 'Tambah Berita' ?></h2>
         </div>
-
-        <?php if ($editing): ?>
-            <a class="admin-button admin-button-light" href="berita-admin.php">
-                Batal
-            </a>
-        <?php endif; ?>
+        <a class="admin-button admin-button-light" href="berita-admin.php">Batal</a>
     </div>
 
     <form method="POST" enctype="multipart/form-data" class="admin-form">
         <input type="hidden" name="action" value="save">
-        <input
-            type="hidden"
-            name="id_berita"
-            value="<?= (int) ($editing['id_berita'] ?? 0) ?>"
-        >
+        <input type="hidden" name="id_berita" value="<?= (int) ($editing['id_berita'] ?? 0) ?>">
 
         <div class="admin-form-grid">
             <label class="admin-field-wide">
                 Judul berita
-                <input
-                    name="judul_berita"
-                    maxlength="255"
-                    required
-                    value="<?= admin_e($editing['judul_berita'] ?? '') ?>"
-                >
+                <input name="judul_berita" maxlength="255" required value="<?= admin_e($editing['judul_berita'] ?? '') ?>">
             </label>
 
             <label>
                 Tanggal berita
-                <input
-                    type="date"
-                    name="tanggal_berita"
-                    required
-                    value="<?= admin_e($editing['tanggal_berita'] ?? date('Y-m-d')) ?>"
-                >
+                <input type="date" name="tanggal_berita" required value="<?= admin_e($editing['tanggal_berita'] ?? date('Y-m-d')) ?>">
             </label>
 
             <label>
                 Penulis
-                <input
-                    name="penulis"
-                    maxlength="150"
-                    required
-                    value="<?= admin_e($editing['penulis'] ?? ($_SESSION['username'] ?? 'Admin Museum')) ?>"
-                >
+                <input name="penulis" maxlength="150" required value="<?= admin_e($editing['penulis'] ?? ($_SESSION['username'] ?? 'Admin Museum')) ?>">
             </label>
 
             <label>
                 Status publikasi
                 <select name="status">
-                    <option
-                        value="Draft"
-                        <?= ($editing['status'] ?? 'Draft') === 'Draft' ? 'selected' : '' ?>
-                    >
-                        Draft
-                    </option>
-                    <option
-                        value="Dipublikasikan"
-                        <?= ($editing['status'] ?? '') === 'Dipublikasikan' ? 'selected' : '' ?>
-                    >
-                        Dipublikasikan
-                    </option>
+                    <option value="Draft" <?= ($editing['status'] ?? 'Draft') === 'Draft' ? 'selected' : '' ?>>Draft</option>
+                    <option value="Dipublikasikan" <?= ($editing['status'] ?? '') === 'Dipublikasikan' ? 'selected' : '' ?>>Dipublikasikan</option>
                 </select>
             </label>
 
@@ -419,16 +339,8 @@ admin_flash($error, 'error');
 
             <label class="admin-field-wide">
                 Gambar utama
-                <input
-                    type="file"
-                    name="gambar_utama"
-                    accept=".jpg,.jpeg,.png,.webp"
-                    <?= $editing ? '' : 'required' ?>
-                >
-                <small>
-                    JPG, PNG, WEBP; maksimal 5 MB.
-                    Saat edit, kosongkan jika tidak diganti.
-                </small>
+                <input type="file" name="gambar_utama" accept=".jpg,.jpeg,.png,.webp" <?= $editing ? '' : 'required' ?>>
+                <small>JPG, PNG, WEBP; maksimal 5 MB. Saat edit, kosongkan jika tidak diganti.</small>
             </label>
 
             <label class="admin-field-wide">
@@ -438,17 +350,9 @@ admin_flash($error, 'error');
 
             <label class="admin-field-wide">
                 Gambar tambahan (opsional)
-                <input
-                    type="file"
-                    name="gambar_tambahan"
-                    accept=".jpg,.jpeg,.png,.webp"
-                >
-
+                <input type="file" name="gambar_tambahan" accept=".jpg,.jpeg,.png,.webp">
                 <?php if (!empty($editing['gambar_tambahan'])): ?>
-                    <small>
-                        Gambar tambahan saat ini sudah tersimpan.
-                        Kosongkan jika tidak ingin menggantinya.
-                    </small>
+                    <small>Gambar tambahan saat ini sudah tersimpan. Kosongkan jika tidak ingin menggantinya.</small>
                 <?php endif; ?>
             </label>
 
@@ -460,30 +364,19 @@ admin_flash($error, 'error');
 
         <div class="admin-form-actions">
             <button class="admin-button" type="submit">
-                <?= $editing ? 'Simpan Perubahan' : 'Terbitkan / Simpan Draft' ?>
+                <?= $editing ? 'Simpan Perubahan' : 'Simpan Berita' ?>
             </button>
         </div>
     </form>
 </section>
 
-<section class="admin-panel">
-    <div class="admin-panel-title">
-        <div>
-            <h2>Daftar Berita</h2>
-            <p><?= count($news) ?> berita terdaftar.</p>
-        </div>
-    </div>
+<?php else: ?>
 
+<section class="admin-panel">
     <form method="GET" class="admin-search">
-        <input
-            type="search"
-            name="q"
-            placeholder="Cari judul atau penulis..."
-            value="<?= admin_e($search) ?>"
-        >
-        <button class="admin-button" type="submit">
-            Cari
-        </button>
+        <input type="search" name="q" placeholder="Cari judul atau penulis..." value="<?= admin_e($search) ?>">
+        <button class="admin-button" type="submit">Cari</button>
+        <a class="admin-button" href="berita-admin.php?add=1">+ Tambah Berita</a>
     </form>
 
     <div class="admin-table-wrap">
@@ -500,36 +393,16 @@ admin_flash($error, 'error');
             <tbody>
                 <?php foreach ($news as $n): ?>
                     <tr>
-                        <td>
-                            <strong><?= admin_e($n['judul_berita']) ?></strong>
-                        </td>
-                        <td>
-                            <?= date('d-m-Y', strtotime($n['tanggal_berita'])) ?>
-                        </td>
+                        <td><strong><?= admin_e($n['judul_berita']) ?></strong></td>
+                        <td><?= date('d-m-Y', strtotime($n['tanggal_berita'])) ?></td>
                         <td><?= admin_e($n['penulis']) ?></td>
-                        <td>
-                            <span class="admin-status">
-                                <?= admin_e($n['status']) ?>
-                            </span>
-                        </td>
+                        <td><span class="admin-status"><?= admin_e($n['status']) ?></span></td>
                         <td class="admin-actions">
-                            <a
-                                class="admin-text-link"
-                                href="?edit=<?= (int) $n['id_berita'] ?>"
-                            >
-                                Edit
-                            </a>
-
-                            <form method="POST">
+                            <a class="admin-text-link" href="berita-admin.php?edit=<?= (int) $n['id_berita'] ?>">Edit</a>
+                            <form method="POST" onsubmit="return confirm('Yakin ingin menghapus berita ini?')">
                                 <input type="hidden" name="action" value="delete">
-                                <input
-                                    type="hidden"
-                                    name="id_berita"
-                                    value="<?= (int) $n['id_berita'] ?>"
-                                >
-                                <button class="admin-link-danger" type="submit">
-                                    Hapus
-                                </button>
+                                <input type="hidden" name="id_berita" value="<?= (int) $n['id_berita'] ?>">
+                                <button class="admin-link-danger" type="submit">Hapus</button>
                             </form>
                         </td>
                     </tr>
@@ -537,9 +410,7 @@ admin_flash($error, 'error');
 
                 <?php if (!$news): ?>
                     <tr>
-                        <td colspan="5" class="admin-empty">
-                            Belum ada berita.
-                        </td>
+                        <td colspan="5" class="admin-empty">Belum ada berita.</td>
                     </tr>
                 <?php endif; ?>
             </tbody>
@@ -547,6 +418,6 @@ admin_flash($error, 'error');
     </div>
 </section>
 
-<?php
-admin_end();
-?>
+<?php endif; ?>
+
+<?php admin_end(); ?>

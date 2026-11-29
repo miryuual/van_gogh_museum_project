@@ -3,10 +3,8 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Hapus seluruh data session
 $_SESSION = [];
 
-// Hapus cookie session jika digunakan
 if (ini_get("session.use_cookies")) {
     $params = session_get_cookie_params();
 
@@ -21,10 +19,8 @@ if (ini_get("session.use_cookies")) {
     );
 }
 
-// Hancurkan session
 session_destroy();
 
-// Kembali ke halaman utama
 header("Location: /van_gogh_museum/index.php");
 exit;
 ?>

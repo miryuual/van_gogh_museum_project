@@ -25,6 +25,11 @@ body.admin-page {
     background-attachment: fixed;
 }
 
+.admin-search .admin-button {
+    width: fit-content;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
 
 /* ==================================================
    TOPBAR
